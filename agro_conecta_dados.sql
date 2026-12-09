@@ -1,5 +1,8 @@
 
-USE agro_conecta;
+USE agro_conecta_sistema;
+
+
+-- Inserção de dados na tabela Prefeitura
 
 INSERT INTO prefeitura (
     cnpj,
@@ -43,7 +46,7 @@ INSERT INTO prefeitura (
     '31',
     NULL,
     'Centro',
-    '8738291102',
+    NULL,
     'ouvidoria@ingazeira.pe.gov.br'
 ),
 (
@@ -73,7 +76,7 @@ INSERT INTO prefeitura (
     '184',
     NULL,
     'Centro',
-    '8738301140',
+    NULL,
     'prefeituradesolidao@hotmail.com'
 ),
 (
@@ -92,6 +95,8 @@ INSERT INTO prefeitura (
     'ouvidoria@salgadinho.pe.gov.br'
 );
 
+
+-- Inserção de dados na tabela Agricultores
 
 INSERT INTO agricultores (
     tipo_cadastro,
@@ -239,6 +244,8 @@ INSERT INTO agricultores (
 );
 
 
+-- Inserção de dados na tabela Produtos
+
 INSERT INTO produtos (
     nome,
     categoria,
@@ -251,6 +258,8 @@ INSERT INTO produtos (
 ('Batata-doce', 'Raízes e tubérculos', 'kg'),
 ('Feijão verde', 'Grãos', 'kg');
 
+
+-- Inserção de dados na tabela Relacional de Agricultor e Produto
 
 INSERT INTO agricultor_produto (
     id_agricultor,
@@ -266,10 +275,13 @@ INSERT INTO agricultor_produto (
 (11, 6, 90.00, 'Produção de feijão verde');
 
 
+-- Inserção de dados na tabela Editais
+
 INSERT INTO editais (
     id_prefeitura,
     titulo,
     descricao,
+    telefone,
     data_abertura,
     data_encerramento,
     status
@@ -278,6 +290,7 @@ INSERT INTO editais (
     1,
     '001/2027 - Aquisição de Alimentos da Agricultura Familiar',
     'Aquisição de alimentos provenientes da agricultura familiar.',
+    '8738931142',
     '2027-01-05',
     '2027-02-05',
     'aberto'
@@ -286,6 +299,7 @@ INSERT INTO editais (
     2,
     '002/2027 - Fornecimento de Alimentos para Merenda Escolar',
     'Fornecimento de alimentos para a merenda escolar.',
+    NULL,
     '2027-01-10',
     '2027-02-10',
     'aberto'
@@ -294,6 +308,7 @@ INSERT INTO editais (
     3,
     '005/2027 - Aquisição de Produtos Orgânicos',
     'Aquisição de produtos orgânicos da agricultura familiar.',
+    '87992049048',
     '2027-02-01',
     '2027-03-01',
     'aberto'
@@ -302,11 +317,114 @@ INSERT INTO editais (
     4,
     '006/2027 - Fornecimento de Frutas e Verduras',
     'Fornecimento de frutas e verduras para instituições públicas.',
+    NULL,
     '2027-02-05',
     '2027-03-05',
     'aberto'
 );
 
+
+-- CADASTRO DAS ESCOLAS
+
+INSERT INTO escolas (
+    nome,
+    cnpj,
+    codigo_inep,
+    tipo_escola,
+    nivel_ensino,
+    telefone,
+    email,
+    cep,
+    endereco,
+    numero,
+    complemento,
+    bairro,
+    cidade,
+    UF
+) VALUES
+(
+    'Escola Municipal Cicero Freire da Silva',
+    NULL,
+    '26041901',
+    'Pública Municipal',
+    'Ensino Fundamental e EJA',
+    '(87) 98848-5158',
+    NULL,
+    '56430-000',
+    'Rua Antonio Cabral Campos',
+    '300',
+    NULL,
+    'Centro',
+    'Itacuruba',
+    'PE'
+),
+(
+    'Escola Municipal Argemiro Ferreira Veras',
+    NULL,
+    '26018039',
+    'Pública Municipal',
+    'Ensino Fundamental e EJA',
+    '(87) 3829-1274',
+    'emilioprofoto@hotmail.com',
+    '56830-000',
+    'Avenida 20 de Dezembro',
+    '105',
+    NULL,
+    'Centro',
+    'Ingazeira',
+    'PE'
+),
+(
+    'Colegio Municipal Lourival Antonio Simoes',
+    NULL,
+    '26015617',
+    'Pública Municipal',
+    'Ensino Fundamental e EJA',
+    '(87) 98849-0658',
+    NULL,
+    '56930-000',
+    'Rua Lourival Antonio Simoes',
+    'S/N',
+    NULL,
+    'Centro',
+    'Calumbi',
+    'PE'
+),
+(
+    'Escola Municipal Jose Goncalves do Nascimento',
+    NULL,
+    '26022826',
+    'Pública Municipal',
+    'Ensino Fundamental',
+    '(87) 3830-1140',
+    'escolamjgn@hotmail.com',
+    '56795-000',
+    'Rua Elizeu Luiz de Lima',
+    'S/N',
+    NULL,
+    'Riacho Verde',
+    'Solidao',
+    'PE'
+),
+(
+    'Escola Municipal Presidente Medici',
+    NULL,
+    '26071533',
+    'Pública Municipal',
+    'Ensino Fundamental',
+    '(81) 3654-1195',
+    'escolampm1@hotmail.com',
+    '55675-000',
+    'Praca Gilberto Gouveia',
+    '17',
+    NULL,
+    'Centro',
+    'Salgadinho',
+    'PE'
+);
+
+
+-- Visualização dos dados cadastrados
 
 SHOW TABLES;
 
@@ -316,3 +434,25 @@ SELECT * FROM produtos;
 SELECT * FROM agricultor_produto;
 SELECT * FROM editais;
 SELECT * FROM edital_produto;
+SELECT * FROM escolas;
+
+
+-- Visualização de prefeituras ativas
+
+SELECT *
+FROM prefeitura
+WHERE status = 'ativo';
+
+
+-- Visualização de editais abertos
+
+SELECT *
+FROM editais
+WHERE status = 'aberto';
+
+
+-- Visualização de agricultores ativos
+
+SELECT *
+FROM agricultores
+WHERE status = 'ativo';
