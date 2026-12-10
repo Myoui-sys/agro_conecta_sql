@@ -588,7 +588,7 @@ SELECT * FROM edital_produto;
 SELECT * FROM escolas;
 
 
--- Visualização de prefeituras ativas
+-- Visualização de prefeitura ativas
 
 SELECT *
 FROM prefeitura

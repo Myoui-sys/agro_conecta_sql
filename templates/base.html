@@ -9,14 +9,12 @@
 <body>
   <header>
     <strong>Agro Conecta</strong>
-    <nav>
-      <a href="{{ url_for('inicio') }}">Início</a>
-      <a href="{{ url_for('agricultores.listar') }}">Agricultores</a>
-      <a href="{{ url_for('prefeituras.listar') }}">Prefeituras</a>
-      <a href="{{ url_for('produtos.listar') }}">Produtos</a>
-      <a href="{{ url_for('editais.listar') }}">Editais</a>
-      
-    </nav>
+
+<nav>
+  <a href="{{ url_for('inicio') }}">Início</a>
+  <a href="{{ url_for('prefeitura.listar') }}">prefeitura</a>
+</nav>
+
   </header>
   <main>
     {% with mensagens = get_flashed_messages(with_categories=true) %}

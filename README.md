@@ -3,7 +3,7 @@
 
 ## 1. Sobre o projeto
 
-O **Agro Conecta** é um sistema voltado à conexão entre agricultores familiares e prefeituras, permitindo o gerenciamento de informações sobre agricultores individuais, associações, cooperativas, produtos agrícolas, escolas e editais públicos de aquisição de alimentos.
+O **Agro Conecta** é um sistema voltado à conexão entre agricultores familiares e prefeitura, permitindo o gerenciamento de informações sobre agricultores individuais, associações, cooperativas, produtos agrícolas, escolas e editais públicos de aquisição de alimentos.
 
 O projeto tem como objetivo organizar e centralizar essas informações, facilitando a divulgação de oportunidades de fornecimento para a merenda escolar e contribuindo para o fortalecimento da agricultura familiar.
 
@@ -73,13 +73,13 @@ O banco de dados, denominado `agro_conecta_sistema`, é composto por sete tabela
 
 | Tabela | Finalidade |
 |---|---|
-| `prefeitura` | Armazena os dados das prefeituras cadastradas. |
+| `prefeitura` | Armazena os dados das prefeitura cadastradas. |
 | `agricultores` | Armazena os dados de agricultores individuais, associações e cooperativas. |
 | `produtos` | Mantém o catálogo de produtos agrícolas. |
-| `editais` | Armazena os editais publicados pelas prefeituras. |
+| `editais` | Armazena os editais publicados pelas prefeitura. |
 | `agricultor_produto` | Relaciona os agricultores aos produtos disponíveis e suas quantidades. |
 | `edital_produto` | Relaciona os editais aos produtos solicitados e suas quantidades. |
-| `escolas` | Armazena os dados das escolas vinculadas às prefeituras. |
+| `escolas` | Armazena os dados das escolas vinculadas às prefeitura. |
 
 ## 5. Relacionamentos
 
@@ -113,8 +113,8 @@ Também foram utilizadas restrições como `PRIMARY KEY`, `FOREIGN KEY`, `NOT NU
 
 A estrutura do banco considera as seguintes regras:
 
-- As prefeituras podem publicar vários editais.
-- As escolas são vinculadas às respectivas prefeituras.
+- As prefeitura podem publicar vários editais.
+- As escolas são vinculadas às respectivas prefeitura.
 - Os agricultores podem ser cadastrados individualmente ou como associações e cooperativas.
 - O CPF é obrigatório conforme a regra de cadastro definida para o projeto.
 - O CAF e o CNPJ são opcionais no cadastro de agricultores.
@@ -139,15 +139,15 @@ O projeto utiliza scripts SQL para criação, estruturação e alimentação do 
 
 O projeto utiliza consultas para visualizar e relacionar os dados cadastrados, incluindo:
 
-- Consulta de prefeituras e seus editais.
+- Consulta de prefeitura e seus editais.
 - Listagem de agricultores e seus produtos disponíveis.
 - Consulta dos produtos solicitados nos editais.
-- Listagem de escolas vinculadas às prefeituras.
-- Consulta de agricultores, prefeituras e editais por status.
+- Listagem de escolas vinculadas às prefeitura.
+- Consulta de agricultores, prefeitura e editais por status.
 
 ## 10. Considerações finais
 
-O Agro Conecta foi desenvolvido para organizar as informações necessárias à conexão entre agricultores familiares e prefeituras.
+O Agro Conecta foi desenvolvido para organizar as informações necessárias à conexão entre agricultores familiares e prefeitura.
 
 Sua estrutura relacional permite gerenciar cadastros, produtos agrícolas, disponibilidade de produção, escolas e editais públicos, servindo como base para o desenvolvimento da aplicação web.
 
