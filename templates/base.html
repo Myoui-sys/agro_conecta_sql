@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Merenda da Agricultura Familiar{% endblock %}</title>
+  <title>{% block titulo %}Agro Conecta - Conectando Agricultores à Editais{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
   <header>
-    <strong>Merenda da Agricultura Familiar</strong>
+    <strong>Agro Conecta</strong>
     <nav>
       <a href="{{ url_for('inicio') }}">Início</a>
-      <a href="{{ url_for('produtores.listar') }}">Produtores</a>
-      <a href="{{ url_for('prefeitura.listar') }}">Prefeitura</a>
-      {# Cada squad acrescenta o link do seu módulo aqui #}
+      <a href="{{ url_for('agricultores.listar') }}">Agricultores</a>
+      <a href="{{ url_for('prefeituras.listar') }}">Prefeituras</a>
+      <a href="{{ url_for('produtos.listar') }}">Produtos</a>
+      <a href="{{ url_for('editais.listar') }}">Editais</a>
+      
     </nav>
   </header>
   <main>

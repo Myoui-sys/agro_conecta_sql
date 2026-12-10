@@ -14,7 +14,6 @@ from modulos.editais import bp as editais_bp
 from modulos.produtos import bp as produtos_bp
 
 app = Flask(__name__)
-app.secret_key = "troque-esta-frase"
 
 app.register_blueprint(agricultores_bp)
 app.register_blueprint(prefeitura_bp)
