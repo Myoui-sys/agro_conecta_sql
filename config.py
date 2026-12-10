@@ -8,3 +8,5 @@ BANCO = {
     "password": "root",
     "database": "agro_conecta_sistema",
 }
+
+SECRET_KEY = "agro_conecta_chave_secreta_2026"

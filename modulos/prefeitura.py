@@ -1,5 +1,6 @@
-"""Módulo do squad: prefeitura (listar, incluir, editar, inativar).
 
+"""Módulo do squad: prefeitura (listar, incluir, editar, inativar).
+ 
 Criado a partir de modulos/modelo_modulo.py, seguindo o exemplo de produtores.py.
 """
 import re
@@ -114,6 +115,16 @@ def inativar(id_prefeitura):
         (id_prefeitura,),
     )
     flash("Prefeitura inativada.", "ok")
+    return redirect(url_for("prefeitura.listar"))
+
+
+@bp.route("/<int:id_prefeitura>/ativar", methods=["POST"])
+def ativar(id_prefeitura):
+    executar(
+        "UPDATE prefeitura SET status = 'ativo' WHERE id_prefeitura = %s",
+        (id_prefeitura,),
+    )
+    flash("Prefeitura ativada novamente.", "ok")
     return redirect(url_for("prefeitura.listar"))
 
 

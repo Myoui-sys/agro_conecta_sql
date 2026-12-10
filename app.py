@@ -1,19 +1,12 @@
-
-"""Agro Conecta: arquivo principal.
-
-Para rodar, no terminal do VS Code:
-    python app.py
-e abra http://127.0.0.1:5000 no navegador.
-"""
-
 from flask import Flask, render_template
 
-from modulos.prefeitura import bp as prefeitura_bp
+from config import SECRET_KEY
+from modulos.prefeitura import bp as prefeituras_bp
 
 app = Flask(__name__)
+app.secret_key = SECRET_KEY
 
-app.register_blueprint(prefeitura_bp)
-
+app.register_blueprint(prefeituras_bp)
 
 @app.route("/")
 def inicio():
