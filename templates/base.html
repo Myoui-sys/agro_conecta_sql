@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Merenda da Agricultura Familiar{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header>
+    <strong>Merenda da Agricultura Familiar</strong>
+    <nav>
+      <a href="{{ url_for('inicio') }}">Início</a>
+      <a href="{{ url_for('produtores.listar') }}">Produtores</a>
+      <a href="{{ url_for('prefeitura.listar') }}">Prefeitura</a>
+      {# Cada squad acrescenta o link do seu módulo aqui #}
+    </nav>
+  </header>
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <p class="aviso {{ categoria }}">{{ texto }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

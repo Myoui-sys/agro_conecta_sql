@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Prefeitura{% endblock %}
+{% block conteudo %}
+<h1>{{ "Editar prefeitura" if prefeitura.id_prefeitura else "Nova prefeitura" }}</h1>
+<form method="post">
+  <label>Razão social <input name="razao_social" value="{{ prefeitura.razao_social or '' }}" maxlength="150"
+      required></label>
+  <label>CNPJ (só números) <input name="cnpj" value="{{ prefeitura.cnpj or '' }}" maxlength="18" required></label>
+  <label>Município <input name="municipio" value="{{ prefeitura.municipio or '' }}" maxlength="150" required></label>
+  <label>UF
+    <select name="uf" required>
+      <option value="">Escolha...</option>
+      {% for u in ufs %}
+      <option value="{{ u }}" {% if prefeitura.uf==u %}selected{% endif %}>{{ u }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Código IBGE (7 números) <input name="codigo_ibge" value="{{ prefeitura.codigo_ibge or '' }}" maxlength="7"
+      required></label>
+  <label>Secretaria responsável <input name="secretaria_responsavel"
+      value="{{ prefeitura.secretaria_responsavel or '' }}" maxlength="150" required></label>
+  <label>CEP (só números) <input name="cep" value="{{ prefeitura.cep or '' }}" maxlength="9" required></label>
+  <label>Logradouro <input name="logradouro" value="{{ prefeitura.logradouro or '' }}" maxlength="150" required></label>
+  <label>Número <input name="numero" value="{{ prefeitura.numero or '' }}" maxlength="10"></label>
+  <label>Complemento <input name="complemento" value="{{ prefeitura.complemento or '' }}" maxlength="150"></label>
+  <label>Bairro <input name="bairro" value="{{ prefeitura.bairro or '' }}" maxlength="100" required></label>
+  <label>Telefone <input name="telefone" value="{{ prefeitura.telefone or '' }}" maxlength="20"></label>
+  <label>E-mail institucional <input type="email" name="email_institucional"
+      value="{{ prefeitura.email_institucional or '' }}" maxlength="100" required></label>
+  <button type="submit">Salvar</button>
+  <a href="{{ url_for('prefeitura.listar') }}">Cancelar</a>
+</form>
+{% endblock %}
