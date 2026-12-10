@@ -1,35 +1,74 @@
+
 {% extends "base.html" %}
-{% block titulo %}prefeitura{% endblock %}
+{% block titulo %}Prefeitura{% endblock %}
 {% block conteudo %}
-  <h1>Prefeitura</h1>
-  <p><a class="botao" href="{{ url_for('prefeitura.nova') }}">+ Nova prefeitura</a></p>
-  {# Passo 4: colunas da tabela prefeitura #}
+
+<div class="pagina-cabecalho">
+  <div>
+    <h1>Prefeituras</h1>
+    <p>Gerencie as prefeituras cadastradas no Agro Conecta.</p>
+  </div>
+
+  <a class="botao" href="{{ url_for('prefeitura.nova') }}">+ Nova prefeitura</a>
+</div>
+
+{# Passo 4: colunas da tabela prefeitura #}
+<div class="tabela-container">
   <table>
-    <tr>
-      <th>Razão social</th><th>CNPJ</th><th>Município/UF</th>
-      <th>Secretaria responsável</th><th>Telefone</th><th>E-mail</th><th>Situação</th><th>Escolas</th><th></th>
-    </tr>
-    {% for item in itens %}
-    <tr>
-      <td>{{ item.razao_social }}</td>
-      <td>{{ item.cnpj }}</td>
-      <td>{{ item.municipio }}/{{ item.uf }}</td>
-      <td>{{ item.secretaria_responsavel }}</td>
-      <td>{{ item.telefone or "-" }}</td>
-      <td>{{ item.email_institucional }}</td>
-      <td>{{ item.status }}</td>
-      <td><a href="{{ url_for('prefeitura.escolas', id_prefeitura=item.id_prefeitura) }}">ver {{ item.total_escolas }} escola{{ "s" if item.total_escolas != 1 }}</a></td>
-      <td>
-        <a href="{{ url_for('prefeitura.editar', id_prefeitura=item.id_prefeitura) }}">editar</a>
-        {% if item.status == "ativo" %}
-        <form method="post" action="{{ url_for('prefeitura.inativar', id_prefeitura=item.id_prefeitura) }}" class="inline">
-          <button type="submit">inativar</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="9">Nenhuma prefeitura cadastrada.</td></tr>
-    {% endfor %}
+    <thead>
+      <tr>
+        <th>Razão social</th>
+        <th>CNPJ</th>
+        <th>Município/UF</th>
+        <th>Secretaria responsável</th>
+        <th>Telefone</th>
+        <th>E-mail</th>
+        <th>Situação</th>
+        <th>Escolas</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for item in itens %}
+      <tr>
+        <td>{{ item.razao_social }}</td>
+        <td>{{ item.cnpj }}</td>
+        <td>{{ item.municipio }}/{{ item.uf }}</td>
+        <td>{{ item.secretaria_responsavel }}</td>
+        <td>{{ item.telefone or "-" }}</td>
+        <td>{{ item.email_institucional }}</td>
+        <td>
+          <span class="status {{ item.status }}">
+            {{ item.status }}
+          </span>
+        </td>
+        <td>
+          <a href="{{ url_for('prefeitura.escolas', id_prefeitura=item.id_prefeitura) }}">
+            Ver {{ item.total_escolas }} escola{{ "s" if item.total_escolas != 1 }}
+          </a>
+        </td>
+        <td class="acoes">
+          <a href="{{ url_for('prefeitura.editar', id_prefeitura=item.id_prefeitura) }}">
+            Editar
+          </a>
+
+          {% if item.status == "ativo" %}
+          <form method="post" action="{{ url_for('prefeitura.inativar', id_prefeitura=item.id_prefeitura) }}" class="inline">
+            <button type="submit">Inativar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="9" class="tabela-vazia">
+          Nenhuma prefeitura cadastrada.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
   </table>
+</div>
+
 {% endblock %}
