@@ -140,31 +140,20 @@
         <h2>Localização</h2>
 
         <div class="campo">
-            <label for="municipio">Município *</label>
+            <label for="id_prefeitura">Município *</label>
 
-            <input
-                type="text"
-                id="municipio"
-                name="municipio"
-                maxlength="150"
-                value="{{ agricultor.get('municipio', '') }}"
-                placeholder="Nome do município"
-                required
-            >
-        </div>
+            <select name="id_prefeitura" id="id_prefeitura" required>
+                <option value="">Selecione o município</option>
 
-        <div class="campo">
-            <label for="uf">UF *</label>
-
-            <input
-                type="text"
-                id="uf"
-                name="uf"
-                maxlength="2"
-                value="{{ agricultor.get('uf', '') }}"
-                placeholder="PE"
-                required
-            >
+                {% for p in prefeituras %}
+                    <option
+                        value="{{ p.id_prefeitura }}"
+                        {% if agricultor.get('id_prefeitura')|string == p.id_prefeitura|string %}selected{% endif %}
+                    >
+                        {{ p.municipio }}/{{ p.uf }}
+                    </option>
+                {% endfor %}
+            </select>
         </div>
 
         <div class="campo">

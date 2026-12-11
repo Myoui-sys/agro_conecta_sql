@@ -19,7 +19,8 @@
       <tr>
         <th>Razão social</th>
         <th>CNPJ</th>
-        <th>Município/UF</th>
+        <th>Município</th>
+        <th>UF</th>
         <th>Secretaria responsável</th>
         <th>Telefone</th>
         <th>E-mail</th>
@@ -35,6 +36,7 @@
         <td>{{ item.razao_social }}</td>
         <td>{{ item.cnpj }}</td>
         <td>{{ item.municipio }}/{{ item.uf }}</td>
+        <td>{{ item.uf }}</td>
         <td>{{ item.secretaria_responsavel }}</td>
         <td>{{ item.telefone or "-" }}</td>
         <td>{{ item.email_institucional }}</td>

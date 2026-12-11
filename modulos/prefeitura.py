@@ -1,5 +1,5 @@
 
-"""Módulo do squad: prefeitura (listar, incluir, editar, inativar).
+"""Módulo do squad: prefeitura (listar, incluir, editar e ver escolas).
  
 Criado a partir de modulos/modelo_modulo.py, seguindo o exemplo de produtores.py.
 """
@@ -105,27 +105,6 @@ def editar(id_prefeitura):
             flash(mensagem_erro(e), "erro")
             return render_template("prefeitura/form.html", prefeitura=dados, ufs=UFS)
     return render_template("prefeitura/form.html", prefeitura=prefeitura, ufs=UFS)
-
-
-@bp.route("/<int:id_prefeitura>/inativar", methods=["POST"])
-def inativar(id_prefeitura):
-    # Não apagamos a prefeitura: só mudamos o status para 'inativo'.
-    executar(
-        "UPDATE prefeitura SET status = 'inativo' WHERE id_prefeitura = %s",
-        (id_prefeitura,),
-    )
-    flash("Prefeitura inativada.", "ok")
-    return redirect(url_for("prefeitura.listar"))
-
-
-@bp.route("/<int:id_prefeitura>/ativar", methods=["POST"])
-def ativar(id_prefeitura):
-    executar(
-        "UPDATE prefeitura SET status = 'ativo' WHERE id_prefeitura = %s",
-        (id_prefeitura,),
-    )
-    flash("Prefeitura ativada novamente.", "ok")
-    return redirect(url_for("prefeitura.listar"))
 
 
 def so_numeros(texto):

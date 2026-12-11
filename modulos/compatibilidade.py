@@ -37,6 +37,7 @@ def analisar_edital(id_edital):
             e.data_abertura,
             e.data_encerramento,
             e.status,
+            e.exige_caf,
             p.municipio,
             p.uf
         FROM editais e
@@ -54,14 +55,16 @@ def analisar_edital(id_edital):
     agricultores = consultar(
         """
         SELECT
-            id_agricultor,
-            nome,
-            tipo_cadastro,
-            municipio,
-            uf
-        FROM agricultores
-        WHERE status = 'ativo'
-        ORDER BY nome
+            a.id_agricultor,
+            a.nome,
+            a.tipo_cadastro,
+            p.municipio,
+            p.uf
+        FROM agricultores a
+        INNER JOIN prefeitura p
+            ON p.id_prefeitura = a.id_prefeitura
+        WHERE a.status = 'ativo'
+        ORDER BY a.nome
         """
     )
 
@@ -89,9 +92,18 @@ def analisar_edital(id_edital):
         if resultado["compativel"]
     )
 
-    total_incompativeis = (
-        total_agricultores - total_compativeis
+    total_parciais = sum(
+        1 for resultado in resultados
+        if resultado["situacao"] == "parcial"
     )
+
+    total_incompativeis = (
+        total_agricultores - total_compativeis - total_parciais
+    )
+
+    # Compatíveis primeiro, depois parciais, depois os demais.
+    ordem = {"compativel": 0, "parcial": 1, "incompativel": 2}
+    resultados.sort(key=lambda r: (ordem[r["situacao"]], r["nome_agricultor"]))
 
     return render_template(
         "compatibilidade/lista.html",
@@ -99,5 +111,6 @@ def analisar_edital(id_edital):
         resultados=resultados,
         total_agricultores=total_agricultores,
         total_compativeis=total_compativeis,
+        total_parciais=total_parciais,
         total_incompativeis=total_incompativeis
     )

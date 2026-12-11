@@ -39,20 +39,36 @@ def listar_agricultores():
     return consultar(
         """
         SELECT
-            id_agricultor,
-            tipo_cadastro,
-            nome,
-            cpf,
-            caf,
-            cnpj,
-            telefone,
-            email,
-            municipio,
-            uf,
-            status
-        FROM agricultores
-        ORDER BY nome
+            a.id_agricultor,
+            a.tipo_cadastro,
+            a.nome,
+            a.cpf,
+            a.caf,
+            a.cnpj,
+            a.telefone,
+            a.email,
+            p.municipio,
+            p.uf,
+            a.status
+        FROM agricultores a
+        INNER JOIN prefeitura p
+            ON p.id_prefeitura = a.id_prefeitura
+        ORDER BY a.nome
         """
+    )
+
+
+def listar_prefeituras(id_prefeitura=None):
+    """Prefeituras ativas (e a atual do agricultor, mesmo se inativa)."""
+
+    return consultar(
+        """
+        SELECT id_prefeitura, municipio, uf
+        FROM prefeitura
+        WHERE status = 'ativo' OR id_prefeitura = %s
+        ORDER BY municipio
+        """,
+        (id_prefeitura or 0,)
     )
 
 
@@ -80,8 +96,7 @@ def ler_formulario():
         "cnpj": limpar_documento(request.form.get("cnpj")),
         "telefone": request.form.get("telefone", "").strip(),
         "email": request.form.get("email", "").strip(),
-        "municipio": request.form.get("municipio", "").strip(),
-        "uf": request.form.get("uf", "").strip().upper(),
+        "id_prefeitura": request.form.get("id_prefeitura", type=int),
         "cep": limpar_documento(request.form.get("cep")),
         "logradouro": request.form.get("logradouro", "").strip(),
         "numero": request.form.get("numero", "").strip(),
@@ -111,14 +126,14 @@ def validar(dados):
     if dados["cnpj"] and len(dados["cnpj"]) != 14:
         return "O CNPJ deve ter 14 números."
 
-    if not dados["municipio"]:
-        return "O município é obrigatório."
+    if not dados["id_prefeitura"]:
+        return "Selecione o município (prefeitura)."
 
-    if len(dados["municipio"]) > 150:
-        return "O município deve ter no máximo 150 caracteres."
-
-    if len(dados["uf"]) != 2:
-        return "Informe uma UF com duas letras."
+    if consultar_um(
+        "SELECT id_prefeitura FROM prefeitura WHERE id_prefeitura = %s",
+        (dados["id_prefeitura"],)
+    ) is None:
+        return "O município selecionado não existe."
 
     if dados["cep"] and len(dados["cep"]) != 8:
         return "O CEP deve ter 8 números."
@@ -145,6 +160,7 @@ def renderizar_formulario(agricultor=None, titulo="Cadastrar agricultor"):
         "agricultores/form.html",
         agricultor=agricultor or {},
         tipos_cadastro=TIPOS_CADASTRO,
+        prefeituras=listar_prefeituras((agricultor or {}).get("id_prefeitura")),
         titulo=titulo
     )
 
@@ -185,8 +201,7 @@ def novo():
                     cnpj,
                     telefone,
                     email,
-                    municipio,
-                    uf,
+                    id_prefeitura,
                     cep,
                     logradouro,
                     numero,
@@ -195,7 +210,7 @@ def novo():
                 )
                 VALUES (
                     %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s
                 )
                 """,
                 (
@@ -206,8 +221,7 @@ def novo():
                     dados["cnpj"] or None,
                     dados["telefone"] or None,
                     dados["email"] or None,
-                    dados["municipio"],
-                    dados["uf"],
+                    dados["id_prefeitura"],
                     dados["cep"] or None,
                     dados["logradouro"] or None,
                     dados["numero"] or None,
@@ -258,8 +272,7 @@ def editar(id_agricultor):
                     cnpj = %s,
                     telefone = %s,
                     email = %s,
-                    municipio = %s,
-                    uf = %s,
+                    id_prefeitura = %s,
                     cep = %s,
                     logradouro = %s,
                     numero = %s,
@@ -275,8 +288,7 @@ def editar(id_agricultor):
                     dados["cnpj"] or None,
                     dados["telefone"] or None,
                     dados["email"] or None,
-                    dados["municipio"],
-                    dados["uf"],
+                    dados["id_prefeitura"],
                     dados["cep"] or None,
                     dados["logradouro"] or None,
                     dados["numero"] or None,

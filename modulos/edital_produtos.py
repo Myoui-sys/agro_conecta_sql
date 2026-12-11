@@ -39,9 +39,9 @@ def listar(id_edital):
     # Buscar edital
     edital = consultar_um(
         """
-        SELECT id_editais, titulo, status
+        SELECT id_edital, titulo, status
         FROM editais
-        WHERE id_editais = %s
+        WHERE id_edital = %s
         """,
         (id_edital,)
     )
@@ -68,6 +68,10 @@ def listar(id_edital):
             "quantidade_solicitada", ""
         ).strip()
 
+        preco_maximo = request.form.get(
+            "preco_maximo_kg", ""
+        ).strip()
+
         try:
             id_produto = int(id_produto)
 
@@ -83,9 +87,22 @@ def listar(id_edital):
             ):
                 raise ValueError
 
+            # Preço máximo por kg é opcional
+            if preco_maximo:
+                preco_maximo = Decimal(preco_maximo.replace(",", "."))
+
+                if (
+                    preco_maximo <= 0
+                    or preco_maximo.as_tuple().exponent < -2
+                    or preco_maximo > Decimal("99999999.99")
+                ):
+                    raise ValueError
+            else:
+                preco_maximo = None
+
         except (ValueError, InvalidOperation):
             flash(
-                "Selecione um produto e informe uma quantidade válida maior que zero.",
+                "Selecione um produto e informe uma quantidade (e um preço, se usar) maior que zero.",
                 "erro"
             )
 
@@ -121,7 +138,7 @@ def listar(id_edital):
             """
             SELECT id_produto
             FROM editais_produto
-            WHERE id_editais = %s
+            WHERE id_edital = %s
               AND id_produto = %s
             """,
             (id_edital, id_produto)
@@ -146,16 +163,18 @@ def listar(id_edital):
                 """
                 INSERT INTO editais_produto
                 (
-                    id_editais,
+                    id_edital,
                     id_produto,
-                    quantidade_solicitada
+                    quantidade_solicitada,
+                    preco_maximo_kg
                 )
-                VALUES (%s, %s, %s)
+                VALUES (%s, %s, %s, %s)
                 """,
                 (
                     id_edital,
                     id_produto,
-                    str(quantidade)
+                    str(quantidade),
+                    str(preco_maximo) if preco_maximo is not None else None
                 )
             )
 
@@ -185,11 +204,12 @@ def listar(id_edital):
             p.nome,
             p.categoria,
             p.unidade_padrao,
-            ep.quantidade_solicitada
+            ep.quantidade_solicitada,
+            ep.preco_maximo_kg
         FROM editais_produto ep
         INNER JOIN produtos p
             ON p.id_produto = ep.id_produto
-        WHERE ep.id_editais = %s
+        WHERE ep.id_edital = %s
         ORDER BY p.nome
         """,
         (id_edital,)
@@ -204,6 +224,7 @@ def listar(id_edital):
             categoria,
             unidade_padrao
         FROM produtos
+        WHERE status = 'ativo'
         ORDER BY nome
         """
     )
@@ -223,9 +244,9 @@ def remover(id_edital, id_produto):
 
     edital = consultar_um(
         """
-        SELECT id_editais, status
+        SELECT id_edital, status
         FROM editais
-        WHERE id_editais = %s
+        WHERE id_edital = %s
         """,
         (id_edital,)
     )
@@ -244,7 +265,7 @@ def remover(id_edital, id_produto):
             executar(
                 """
                 DELETE FROM editais_produto
-                WHERE id_editais = %s
+                WHERE id_edital = %s
                   AND id_produto = %s
                 """,
                 (id_edital, id_produto)
