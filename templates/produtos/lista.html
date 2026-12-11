@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produtos - Agro Conecta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+
+    <main class="container">
+        <h1>Produtos agrícolas</h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+                    <p class="{{ categoria }}">{{ mensagem }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="GET" action="{{ url_for('produtos.listar') }}">
+
+            <label for="id_agricultor">Selecione o agricultor</label>
+
+            <select name="id_agricultor" id="id_agricultor" required>
+                <option value="">Selecione um agricultor</option>
+
+                {% for item in agricultores %}
+                    <option
+                        value="{{ item.id_agricultor }}"
+                        {% if id_agricultor == item.id_agricultor %}selected{% endif %}
+                    >
+                        {{ item.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Consultar produtos</button>
+
+        </form>
+
+        {% if agricultor %}
+
+            <h2>Produtos de {{ agricultor.nome }}</h2>
+
+            {% if produtos %}
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Unidade</th>
+                            <th>Quantidade</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for produto in produtos %}
+                            <tr>
+                                <td>{{ produto.nome }}</td>
+                                <td>{{ produto.categoria }}</td>
+                                <td>{{ produto.unidade_padrao }}</td>
+                                <td>{{ produto.quantidade }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            {% else %}
+                <p>Esse agricultor ainda não possui produtos cadastrados.</p>
+            {% endif %}
+
+            <a href="{{ url_for('produtos.novo') }}">Cadastrar produto</a>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

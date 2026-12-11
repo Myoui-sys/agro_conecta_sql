@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar produto - Agro Conecta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+
+    <main class="container">
+        <h1>Cadastrar produto</h1>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+                    <p class="{{ categoria }}">{{ mensagem }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label for="id_agricultor">Agricultor</label>
+            <select name="id_agricultor" id="id_agricultor" required>
+                <option value="">Selecione um agricultor</option>
+
+                {% for agricultor in agricultores %}
+                    <option
+                        value="{{ agricultor.id_agricultor }}"
+                        {% if produto.get('id_agricultor')|string == agricultor.id_agricultor|string %}selected{% endif %}
+                    >
+                        {{ agricultor.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="nome">Nome do produto</label>
+            <input
+                type="text"
+                name="nome"
+                id="nome"
+                maxlength="100"
+                value="{{ produto.get('nome', '') }}"
+                required
+            >
+
+            <label for="categoria">Categoria</label>
+            <select name="categoria" id="categoria" required>
+                <option value="">Selecione uma categoria</option>
+
+                {% for categoria in categorias %}
+                    <option
+                        value="{{ categoria }}"
+                        {% if produto.get('categoria') == categoria %}selected{% endif %}
+                    >
+                        {{ categoria }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="unidade">Unidade de medida</label>
+            <select name="unidade" id="unidade" required>
+                <option value="">Selecione uma unidade</option>
+
+                {% for unidade in unidades %}
+                    <option
+                        value="{{ unidade }}"
+                        {% if produto.get('unidade') == unidade %}selected{% endif %}
+                    >
+                        {{ unidade }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="quantidade">Quantidade disponível</label>
+            <input
+                type="number"
+                name="quantidade"
+                id="quantidade"
+                min="0.01"
+                step="0.01"
+                value="{{ produto.get('quantidade', '') }}"
+                required
+            >
+
+            <button type="submit">Cadastrar produto</button>
+
+        </form>
+
+        <a href="{{ url_for('produtos.listar') }}">Voltar para produtos</a>
+    </main>
+
+</body>
+</html>
