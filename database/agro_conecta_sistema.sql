@@ -5,6 +5,7 @@ COLLATE utf8mb4_unicode_ci;
 
 USE agro_conecta_sistema;
 
+
 -- Tabela da Prefeitura
 
 CREATE TABLE prefeitura (
@@ -22,10 +23,9 @@ CREATE TABLE prefeitura (
     bairro VARCHAR(100) NOT NULL,
     telefone VARCHAR(20),
     email_institucional VARCHAR(100) NOT NULL,
-    status ENUM(
-        'ativo',
-        'inativo'
-    ) NOT NULL DEFAULT 'ativo'
+    teto_gastos DECIMAL(12,2),
+    status ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo',
+    CHECK (teto_gastos IS NULL OR teto_gastos >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -33,28 +33,31 @@ CREATE TABLE prefeitura (
 
 CREATE TABLE agricultores (
     id_agricultor INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_prefeitura INT NOT NULL,
     tipo_cadastro ENUM(
         'individual',
         'associacao',
         'cooperativa'
     ) NOT NULL DEFAULT 'individual',
     nome VARCHAR(150) NOT NULL,
-    cpf CHAR(11) NOT NULL UNIQUE,
+    cpf CHAR(11) UNIQUE,
     caf VARCHAR(30) UNIQUE,
     cnpj CHAR(14) UNIQUE,
     telefone VARCHAR(20),
     email VARCHAR(100),
-    municipio VARCHAR(150) NOT NULL,
-    uf CHAR(2) NOT NULL,
     cep CHAR(8),
     logradouro VARCHAR(150),
     numero VARCHAR(10),
     complemento VARCHAR(150),
     bairro VARCHAR(100),
-    status ENUM(
-        'ativo',
-        'inativo'
-    ) NOT NULL DEFAULT 'ativo'
+    status ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo',
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_agricultores_prefeitura
+        FOREIGN KEY (id_prefeitura)
+        REFERENCES prefeitura(id_prefeitura)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -64,7 +67,9 @@ CREATE TABLE produtos (
     id_produto INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     categoria VARCHAR(80) NOT NULL,
-    unidade_padrao VARCHAR(20) NOT NULL
+    unidade_padrao VARCHAR(20) NOT NULL DEFAULT 'kg',
+    status ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo',
+    CHECK (unidade_padrao = 'kg')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -78,13 +83,21 @@ CREATE TABLE editais (
     telefone VARCHAR(20),
     data_abertura DATE NOT NULL,
     data_encerramento DATE NOT NULL,
+    orcamento_total DECIMAL(12,2),
     status ENUM(
         'aberto',
         'encerrado',
         'cancelado'
     ) NOT NULL DEFAULT 'aberto',
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
     CHECK (data_encerramento >= data_abertura),
-    FOREIGN KEY (id_prefeitura)
+    CHECK (orcamento_total IS NULL OR orcamento_total >= 0),
+
+    CONSTRAINT fk_editais_prefeitura
+        FOREIGN KEY (id_prefeitura)
         REFERENCES prefeitura(id_prefeitura)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -95,13 +108,25 @@ CREATE TABLE agricultor_produto (
     id_agricultor INT NOT NULL,
     id_produto INT NOT NULL,
     quantidade DECIMAL(10,2) NOT NULL,
+    preco_por_kg DECIMAL(10,2),
     observacao VARCHAR(255),
+    status ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo',
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
     PRIMARY KEY (id_agricultor, id_produto),
-    FOREIGN KEY (id_agricultor)
+
+    CONSTRAINT fk_agricultor_produto_agricultor
+        FOREIGN KEY (id_agricultor)
         REFERENCES agricultores(id_agricultor),
-    FOREIGN KEY (id_produto)
+
+    CONSTRAINT fk_agricultor_produto_produto
+        FOREIGN KEY (id_produto)
         REFERENCES produtos(id_produto),
-    CHECK (quantidade >= 0)
+
+    CHECK (quantidade >= 0),
+    CHECK (preco_por_kg IS NULL OR preco_por_kg > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -111,12 +136,20 @@ CREATE TABLE editais_produto (
     id_editais INT NOT NULL,
     id_produto INT NOT NULL,
     quantidade_solicitada DECIMAL(10,2) NOT NULL,
+    preco_maximo_kg DECIMAL(10,2),
+
     PRIMARY KEY (id_editais, id_produto),
-    FOREIGN KEY (id_editais)
+
+    CONSTRAINT fk_editais_produto_edital
+        FOREIGN KEY (id_editais)
         REFERENCES editais(id_editais),
-    FOREIGN KEY (id_produto)
+
+    CONSTRAINT fk_editais_produto_produto
+        FOREIGN KEY (id_produto)
         REFERENCES produtos(id_produto),
-    CHECK (quantidade_solicitada > 0)
+
+    CHECK (quantidade_solicitada > 0),
+    CHECK (preco_maximo_kg IS NULL OR preco_maximo_kg > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -142,7 +175,9 @@ CREATE TABLE escolas (
     data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_prefeitura)
+
+    CONSTRAINT fk_escolas_prefeitura
+        FOREIGN KEY (id_prefeitura)
         REFERENCES prefeitura(id_prefeitura)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -243,7 +278,11 @@ INSERT INTO prefeitura (
 
 -- Inserção de dados na tabela Agricultores
 
+-- Os agricultores utilizam somente municípios cadastrados na tabela Prefeitura.
+-- O município é identificado pelo campo id_prefeitura.
+
 INSERT INTO agricultores (
+    id_prefeitura,
     tipo_cadastro,
     nome,
     cpf,
@@ -251,11 +290,10 @@ INSERT INTO agricultores (
     cnpj,
     telefone,
     email,
-    municipio,
-    uf,
     status
 ) VALUES
 (
+    1,
     'individual',
     'João Silva',
     '00000000001',
@@ -263,11 +301,10 @@ INSERT INTO agricultores (
     NULL,
     '81990000001',
     NULL,
-    'Vitória de Santo Antão',
-    'PE',
     'ativo'
 ),
 (
+    2,
     'individual',
     'Maria Santos',
     '00000000002',
@@ -275,11 +312,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654322',
     NULL,
-    'Caruaru',
-    'PE',
     'ativo'
 ),
 (
+    3,
     'individual',
     'Pedro Oliveira',
     '00000000003',
@@ -287,11 +323,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654323',
     NULL,
-    'Garanhuns',
-    'PE',
     'ativo'
 ),
 (
+    4,
     'individual',
     'Ana Costa',
     '00000000004',
@@ -299,11 +334,10 @@ INSERT INTO agricultores (
     NULL,
     NULL,
     NULL,
-    'Petrolina',
-    'PE',
     'ativo'
 ),
 (
+    5,
     'individual',
     'Carlos Souza',
     '00000000005',
@@ -311,11 +345,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654325',
     NULL,
-    'Gravatá',
-    'PE',
     'ativo'
 ),
 (
+    1,
     'individual',
     'Lucia Ferreira',
     '00000000006',
@@ -323,11 +356,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654326',
     NULL,
-    'Olinda',
-    'PE',
     'ativo'
 ),
 (
+    2,
     'individual',
     'Marcos Lima',
     '00000000007',
@@ -335,11 +367,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654327',
     NULL,
-    'Bezerros',
-    'PE',
     'inativo'
 ),
 (
+    3,
     'individual',
     'Fernanda Alves',
     '00000000008',
@@ -347,11 +378,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654328',
     NULL,
-    'Igarassu',
-    'PE',
     'ativo'
 ),
 (
+    4,
     'individual',
     'Roberto Melo',
     '00000000009',
@@ -359,11 +389,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654329',
     NULL,
-    'Arcoverde',
-    'PE',
     'ativo'
 ),
 (
+    5,
     'individual',
     'Camila Rocha',
     '00000000010',
@@ -371,11 +400,10 @@ INSERT INTO agricultores (
     NULL,
     '81987654330',
     NULL,
-    'Vitória de Santo Antão',
-    'PE',
     'ativo'
 ),
 (
+    5,
     'cooperativa',
     'Cooperativa Raízes do Agreste',
     '00000000011',
@@ -383,8 +411,6 @@ INSERT INTO agricultores (
     NULL,
     '81990000002',
     NULL,
-    'Gravatá',
-    'PE',
     'ativo'
 );
 
@@ -397,9 +423,9 @@ INSERT INTO produtos (
     unidade_padrao
 ) VALUES
 ('Macaxeira', 'Raízes e tubérculos', 'kg'),
-('Coentro', 'Hortaliças', 'maço'),
+('Coentro', 'Hortaliças', 'kg'),
 ('Banana prata', 'Frutas', 'kg'),
-('Alface', 'Hortaliças', 'unidade'),
+('Alface', 'Hortaliças', 'kg'),
 ('Batata-doce', 'Raízes e tubérculos', 'kg'),
 ('Feijão verde', 'Grãos', 'kg');
 
@@ -588,6 +614,20 @@ SELECT * FROM editais_produto;
 SELECT * FROM escolas;
 
 
+-- Visualização de agricultores e seus respectivos municípios
+
+SELECT
+    a.id_agricultor,
+    a.nome AS agricultor,
+    a.tipo_cadastro,
+    p.municipio,
+    p.uf,
+    a.status
+FROM agricultores a
+INNER JOIN prefeitura p
+    ON a.id_prefeitura = p.id_prefeitura;
+
+
 -- Visualização de prefeitura ativas
 
 SELECT *
@@ -607,3 +647,55 @@ WHERE status = 'aberto';
 SELECT *
 FROM agricultores
 WHERE status = 'ativo';
+
+
+-- Visualização dos produtos disponíveis por agricultor
+
+SELECT
+    a.nome AS agricultor,
+    pr.municipio,
+    p.nome AS produto,
+    ap.quantidade,
+    p.unidade_padrao,
+    ap.preco_por_kg,
+    ap.status
+FROM agricultor_produto ap
+INNER JOIN agricultores a
+    ON ap.id_agricultor = a.id_agricultor
+INNER JOIN prefeitura pr
+    ON a.id_prefeitura = pr.id_prefeitura
+INNER JOIN produtos p
+    ON ap.id_produto = p.id_produto;
+
+
+-- Visualização dos produtos solicitados em cada edital
+
+SELECT
+    e.titulo AS edital,
+    pr.municipio,
+    p.nome AS produto,
+    ep.quantidade_solicitada,
+    p.unidade_padrao,
+    ep.preco_maximo_kg
+FROM editais_produto ep
+INNER JOIN editais e
+    ON ep.id_editais = e.id_editais
+INNER JOIN prefeitura pr
+    ON e.id_prefeitura = pr.id_prefeitura
+INNER JOIN produtos p
+    ON ep.id_produto = p.id_produto;
+
+
+-- Visualização de editais e suas respectivas prefeituras
+
+SELECT
+    e.titulo AS edital,
+    pr.razao_social AS prefeitura,
+    pr.municipio,
+    e.data_abertura,
+    e.data_encerramento,
+    e.orcamento_total,
+    e.status
+FROM editais e
+INNER JOIN prefeitura pr
+    ON e.id_prefeitura = pr.id_prefeitura;
