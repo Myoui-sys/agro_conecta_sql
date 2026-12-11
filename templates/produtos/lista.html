@@ -16,28 +16,43 @@
 
     <form method="GET" action="{{ url_for('produtos.listar') }}">
 
-        <label for="id_agricultor">Selecione o agricultor</label>
+        <div class="campo">
+            <label for="id_agricultor">Selecione o agricultor</label>
 
-        <select name="id_agricultor" id="id_agricultor" required>
-            <option value="">Selecione um agricultor</option>
+            <select name="id_agricultor" id="id_agricultor" required>
+                <option value="">Selecione um agricultor</option>
 
-            {% for item in agricultores %}
-                <option
-                    value="{{ item.id_agricultor }}"
-                    {% if id_agricultor == item.id_agricultor %}selected{% endif %}
-                >
-                    {{ item.nome }}
-                </option>
-            {% endfor %}
-        </select>
+                {% for item in agricultores %}
+                    <option
+                        value="{{ item.id_agricultor }}"
+                        {% if id_agricultor == item.id_agricultor %}selected{% endif %}
+                    >
+                        {{ item.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-        <button type="submit">Consultar produtos</button>
+        <div class="produtos-acoes">
+            <button type="submit" class="botao">
+                Consultar produtos
+            </button>
+
+            <a class="botao botao-secundario" href="{{ url_for('produtos.listar') }}">
+                Limpar consulta
+            </a>
+        </div>
 
     </form>
 
     {% if agricultor %}
 
-        <h2>Produtos de {{ agricultor.nome }}</h2>
+        <div class="pagina-cabecalho">
+            <div>
+                <h2>Produtos de {{ agricultor.nome }}</h2>
+                <p>Produtos e quantidades informados por este agricultor.</p>
+            </div>
+        </div>
 
         {% if produtos %}
 
@@ -48,7 +63,7 @@
                             <th>Produto</th>
                             <th>Categoria</th>
                             <th>Unidade</th>
-                            <th>Quantidade</th>
+                            <th>Quantidade disponível</th>
                         </tr>
                     </thead>
 
@@ -74,7 +89,10 @@
         {% endif %}
 
         <div class="produtos-acoes">
-            <a class="botao" href="{{ url_for('produtos.novo') }}">
+            <a
+                class="botao"
+                href="{{ url_for('produtos.novo') }}?id_agricultor={{ agricultor.id_agricultor }}"
+            >
                 Cadastrar produto
             </a>
         </div>

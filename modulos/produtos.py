@@ -1,4 +1,3 @@
-
 """
 Módulo de cadastro de produtos agrícolas
 Agro Conecta
@@ -110,7 +109,6 @@ def novo():
     if request.method == "POST":
 
         dados = ler_formulario()
-
         erro = validar(dados)
 
         if erro:
@@ -162,7 +160,6 @@ def novo():
             )
 
             if produto is None:
-
                 executar(
                     """
                     INSERT INTO produtos

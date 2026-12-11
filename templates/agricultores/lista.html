@@ -8,11 +8,11 @@
 <div class="pagina-cabecalho">
     <div>
         <h1>Agricultores</h1>
-        <p>Gerencie os cadastros de agricultores, associações e cooperativas.</p>
+        <p>Gerencie os agricultores, associações e cooperativas cadastrados.</p>
     </div>
 
-    <a class="botao" href="{{ url_for('agricultores.novo') }}">
-        Cadastrar agricultor
+    <a href="{{ url_for('agricultores.novo') }}" class="botao">
+        + Novo agricultor
     </a>
 </div>
 
@@ -24,10 +24,9 @@
             <thead>
                 <tr>
                     <th>Nome</th>
-                    <th>Tipo de cadastro</th>
-                    <th>CPF</th>
-                    <th>Município</th>
-                    <th>UF</th>
+                    <th>Tipo</th>
+                    <th>Documentação</th>
+                    <th>Localização</th>
                     <th>Status</th>
                     <th>Ações</th>
                 </tr>
@@ -36,51 +35,97 @@
             <tbody>
                 {% for agricultor in agricultores %}
                     <tr>
-                        <td>{{ agricultor.nome }}</td>
+                        <td>
+                            <strong>{{ agricultor.nome }}</strong>
+
+                            {% if agricultor.email %}
+                                <span class="texto-secundario">
+                                    {{ agricultor.email }}
+                                </span>
+                            {% endif %}
+                        </td>
 
                         <td>
                             {% if agricultor.tipo_cadastro == 'individual' %}
                                 Individual
                             {% elif agricultor.tipo_cadastro == 'associacao' %}
                                 Associação
-                            {% else %}
+                            {% elif agricultor.tipo_cadastro == 'cooperativa' %}
                                 Cooperativa
+                            {% else %}
+                                {{ agricultor.tipo_cadastro }}
                             {% endif %}
                         </td>
 
-                        <td>{{ agricultor.cpf }}</td>
-                        <td>{{ agricultor.municipio or '-' }}</td>
-                        <td>{{ agricultor.uf or '-' }}</td>
+                        <td>
+                            <span class="texto-secundario">CPF:</span>
+                            {{ agricultor.cpf }}
+
+                            {% if agricultor.caf %}
+                                <span class="texto-secundario">CAF:</span>
+                                {{ agricultor.caf }}
+                            {% else %}
+                                <span class="texto-secundario">
+                                    CAF não informado
+                                </span>
+                            {% endif %}
+
+                            {% if agricultor.cnpj %}
+                                <span class="texto-secundario">CNPJ:</span>
+                                {{ agricultor.cnpj }}
+                            {% endif %}
+                        </td>
 
                         <td>
-                            <span class="status {{ agricultor.status }}">
-                                {{ agricultor.status }}
+                            {{ agricultor.municipio }}/{{ agricultor.uf }}
+                        </td>
+
+                        <td>
+                            <span class="status status-{{ agricultor.status }}">
+                                {{ agricultor.status | capitalize }}
                             </span>
                         </td>
 
-                        <td class="acoes">
-                            <a href="{{ url_for(
-                                'agricultores.editar',
-                                id_agricultor=agricultor.id_agricultor
-                            ) }}">
-                                Editar
-                            </a>
+                        <td>
+                            <div class="acoes">
 
-                            {% if agricultor.status == 'ativo' %}
-                                <form
-                                    class="inline"
-                                    method="POST"
-                                    action="{{ url_for(
-                                        'agricultores.inativar',
-                                        id_agricultor=agricultor.id_agricultor
-                                    ) }}"
-                                    onsubmit="return confirm('Deseja realmente inativar este agricultor?');"
+                                <a
+                                    href="{{ url_for('agricultores.editar', id_agricultor=agricultor.id_agricultor) }}"
+                                    class="botao botao-secundario"
                                 >
-                                    <button type="submit">
-                                        Inativar
-                                    </button>
-                                </form>
-                            {% endif %}
+                                    Editar
+                                </a>
+
+                                {% if agricultor.status == 'ativo' %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('agricultores.inativar', id_agricultor=agricultor.id_agricultor) }}"
+                                        onsubmit="return confirm('Deseja realmente inativar este agricultor?');"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="botao botao-perigo"
+                                        >
+                                            Inativar
+                                        </button>
+                                    </form>
+
+                                {% else %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('agricultores.ativar', id_agricultor=agricultor.id_agricultor) }}"
+                                        onsubmit="return confirm('Deseja realmente reativar este agricultor?');"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="botao"
+                                        >
+                                            Ativar
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                            </div>
                         </td>
                     </tr>
                 {% endfor %}
@@ -90,8 +135,13 @@
     {% else %}
 
         <div class="tabela-vazia">
-            <p>Nenhum agricultor cadastrado.</p>
-            <a class="botao" href="{{ url_for('agricultores.novo') }}">
+            <h3>Nenhum agricultor cadastrado</h3>
+
+            <p>
+                Comece cadastrando o primeiro agricultor.
+            </p>
+
+            <a href="{{ url_for('agricultores.novo') }}" class="botao">
                 Cadastrar primeiro agricultor
             </a>
         </div>
