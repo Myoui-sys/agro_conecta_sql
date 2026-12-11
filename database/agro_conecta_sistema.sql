@@ -71,7 +71,7 @@ CREATE TABLE produtos (
 -- Tabela de Editais
 
 CREATE TABLE editais (
-    id_edital INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_editais INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_prefeitura INT NOT NULL,
     titulo VARCHAR(150) NOT NULL,
     descricao TEXT,
@@ -105,15 +105,15 @@ CREATE TABLE agricultor_produto (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- Tabela Relacional de Edital e Produto
+-- Tabela Relacional de editais e Produto
 
-CREATE TABLE edital_produto (
-    id_edital INT NOT NULL,
+CREATE TABLE editais_produto (
+    id_editais INT NOT NULL,
     id_produto INT NOT NULL,
     quantidade_solicitada DECIMAL(10,2) NOT NULL,
-    PRIMARY KEY (id_edital, id_produto),
-    FOREIGN KEY (id_edital)
-        REFERENCES editais(id_edital),
+    PRIMARY KEY (id_editais, id_produto),
+    FOREIGN KEY (id_editais)
+        REFERENCES editais(id_editais),
     FOREIGN KEY (id_produto)
         REFERENCES produtos(id_produto),
     CHECK (quantidade_solicitada > 0)
@@ -584,7 +584,7 @@ SELECT * FROM agricultores;
 SELECT * FROM produtos;
 SELECT * FROM agricultor_produto;
 SELECT * FROM editais;
-SELECT * FROM edital_produto;
+SELECT * FROM editais_produto;
 SELECT * FROM escolas;
 
 

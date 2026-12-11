@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Editais{% endblock %}
+
+{% block conteudo %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>Editais</h1>
+        <p>Gerencie as chamadas públicas cadastradas pelas prefeituras.</p>
+    </div>
+
+    <a href="{{ url_for('editais.novo') }}" class="botao">
+        + Novo edital
+    </a>
+</div>
+
+<div class="tabela-container">
+
+    {% if itens %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Edital</th>
+                    <th>Prefeitura</th>
+                    <th>Período</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in itens %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.titulo }}</strong>
+
+                            {% if item.descricao %}
+                                <p class="texto-secundario">
+                                    {{ item.descricao }}
+                                </p>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ item.razao_social }}
+
+                            <span class="texto-secundario">
+                                {{ item.municipio }}/{{ item.uf }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="texto-secundario">
+                                Abertura:
+                            </span>
+
+                            {{ item.data_abertura.strftime('%d/%m/%Y') }}
+
+                            <span class="texto-secundario">
+                                Encerramento:
+                            </span>
+
+                            {{ item.data_encerramento.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+                            <span class="status status-{{ item.status }}">
+                                {{ item.status | capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="acoes">
+
+                                <a
+                                    href="{{ url_for('editais.editar', id_edital=item.id_edital) }}"
+                                    class="botao botao-secundario"
+                                >
+                                    Editar
+                                </a>
+
+                                {% if item.status == 'aberto' %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('editais.inativar', id_edital=item.id_edital) }}"
+                                        onsubmit="return confirm('Deseja realmente cancelar este edital?');"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="botao botao-perigo"
+                                        >
+                                            Cancelar
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <div class="tabela-vazia">
+            <h3>Nenhum edital cadastrado</h3>
+
+            <p>
+                Comece cadastrando a primeira chamada pública.
+            </p>
+
+            <a href="{{ url_for('editais.novo') }}" class="botao">
+                Cadastrar primeiro edital
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

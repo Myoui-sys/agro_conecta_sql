@@ -1,52 +1,47 @@
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Produtos - Agro Conecta</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-</head>
-<body>
+{% extends "base.html" %}
 
-    <main class="container">
+{% block titulo %}Produtos agrícolas - Agro Conecta{% endblock %}
+
+{% block conteudo %}
+
+<div class="pagina-cabecalho">
+    <div>
         <h1>Produtos agrícolas</h1>
+        <p>Consulte os produtos cadastrados por agricultor.</p>
+    </div>
+</div>
 
-        {% with mensagens = get_flashed_messages(with_categories=true) %}
-            {% if mensagens %}
-                {% for categoria, mensagem in mensagens %}
-                    <p class="{{ categoria }}">{{ mensagem }}</p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+<div class="produtos-conteudo">
 
-        <form method="GET" action="{{ url_for('produtos.listar') }}">
+    <form method="GET" action="{{ url_for('produtos.listar') }}">
 
-            <label for="id_agricultor">Selecione o agricultor</label>
+        <label for="id_agricultor">Selecione o agricultor</label>
 
-            <select name="id_agricultor" id="id_agricultor" required>
-                <option value="">Selecione um agricultor</option>
+        <select name="id_agricultor" id="id_agricultor" required>
+            <option value="">Selecione um agricultor</option>
 
-                {% for item in agricultores %}
-                    <option
-                        value="{{ item.id_agricultor }}"
-                        {% if id_agricultor == item.id_agricultor %}selected{% endif %}
-                    >
-                        {{ item.nome }}
-                    </option>
-                {% endfor %}
-            </select>
+            {% for item in agricultores %}
+                <option
+                    value="{{ item.id_agricultor }}"
+                    {% if id_agricultor == item.id_agricultor %}selected{% endif %}
+                >
+                    {{ item.nome }}
+                </option>
+            {% endfor %}
+        </select>
 
-            <button type="submit">Consultar produtos</button>
+        <button type="submit">Consultar produtos</button>
 
-        </form>
+    </form>
 
-        {% if agricultor %}
+    {% if agricultor %}
 
-            <h2>Produtos de {{ agricultor.nome }}</h2>
+        <h2>Produtos de {{ agricultor.nome }}</h2>
 
-            {% if produtos %}
+        {% if produtos %}
 
+            <div class="tabela-container">
                 <table>
                     <thead>
                         <tr>
@@ -68,16 +63,24 @@
                         {% endfor %}
                     </tbody>
                 </table>
+            </div>
 
-            {% else %}
-                <p>Esse agricultor ainda não possui produtos cadastrados.</p>
-            {% endif %}
+        {% else %}
 
-            <a href="{{ url_for('produtos.novo') }}">Cadastrar produto</a>
+            <div class="produtos-vazio">
+                Esse agricultor ainda não possui produtos cadastrados.
+            </div>
 
         {% endif %}
 
-    </main>
+        <div class="produtos-acoes">
+            <a class="botao" href="{{ url_for('produtos.novo') }}">
+                Cadastrar produto
+            </a>
+        </div>
 
-</body>
-</html>
+    {% endif %}
+
+</div>
+
+{% endblock %}

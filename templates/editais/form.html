@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}
+    {{ "Editar edital" if edital.get("id_edital") else "Novo edital" }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="pagina-cabecalho">
+    <div>
+        <h1>
+            {{ "Editar edital" if edital.get("id_edital") else "Cadastrar edital" }}
+        </h1>
+
+        <p>Preencha as informações da chamada pública.</p>
+    </div>
+
+    <a href="{{ url_for('editais.listar') }}" class="botao botao-secundario">
+        Voltar
+    </a>
+</div>
+
+<div class="formulario-container">
+
+    <form method="POST">
+
+        <div class="campo">
+            <label for="id_prefeitura">Prefeitura responsável *</label>
+
+            <select name="id_prefeitura" id="id_prefeitura" required>
+                <option value="">Selecione uma prefeitura</option>
+
+                {% for prefeitura in prefeituras %}
+                    <option
+                        value="{{ prefeitura.id_prefeitura }}"
+                        {% if edital.get("id_prefeitura") | string == prefeitura.id_prefeitura | string %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ prefeitura.razao_social }} -
+                        {{ prefeitura.municipio }}/{{ prefeitura.uf }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="titulo">Título do edital *</label>
+
+            <input
+                type="text"
+                id="titulo"
+                name="titulo"
+                maxlength="150"
+                value="{{ edital.get('titulo', '') }}"
+                placeholder="Ex.: 001/2027 - Aquisição de Alimentos"
+                required
+            >
+        </div>
+
+        <div class="campo">
+            <label for="descricao">Descrição</label>
+
+            <textarea
+                id="descricao"
+                name="descricao"
+                rows="5"
+                placeholder="Descreva os objetivos e informações do edital..."
+            >{{ edital.get('descricao') or '' }}</textarea>
+        </div>
+
+        <div class="campo">
+            <label for="telefone">Telefone para contato</label>
+
+            <input
+                type="tel"
+                id="telefone"
+                name="telefone"
+                maxlength="20"
+                value="{{ edital.get('telefone') or '' }}"
+                placeholder="(87) 99999-9999"
+            >
+        </div>
+
+        <div class="formulario-linha">
+
+            <div class="campo">
+                <label for="data_abertura">Data de abertura *</label>
+
+                <input
+                    type="date"
+                    id="data_abertura"
+                    name="data_abertura"
+                    value="{{ edital.get('data_abertura').strftime('%Y-%m-%d') if edital.get('data_abertura') else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="data_encerramento">Data de encerramento *</label>
+
+                <input
+                    type="date"
+                    id="data_encerramento"
+                    name="data_encerramento"
+                    value="{{ edital.get('data_encerramento').strftime('%Y-%m-%d') if edital.get('data_encerramento') else '' }}"
+                    required
+                >
+            </div>
+
+        </div>
+
+        <p class="texto-obrigatorio">
+            * Campos obrigatórios
+        </p>
+
+        <div class="formulario-acoes">
+
+            <a
+                href="{{ url_for('editais.listar') }}"
+                class="botao botao-secundario"
+            >
+                Cancelar
+            </a>
+
+            <button type="submit" class="botao">
+                {{ "Salvar alterações" if edital.get("id_edital") else "Cadastrar edital" }}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,96 +1,99 @@
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastrar produto - Agro Conecta</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
-</head>
-<body>
+{% extends "base.html" %}
 
-    <main class="container">
+{% block titulo %}Cadastrar produto - Agro Conecta{% endblock %}
+
+{% block conteudo %}
+
+<div class="pagina-cabecalho">
+    <div>
         <h1>Cadastrar produto</h1>
+        <p>Informe os dados da produção agrícola.</p>
+    </div>
+</div>
 
-        {% with mensagens = get_flashed_messages(with_categories=true) %}
-            {% if mensagens %}
-                {% for categoria, mensagem in mensagens %}
-                    <p class="{{ categoria }}">{{ mensagem }}</p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+<div class="produtos-conteudo">
 
-        <form method="POST">
+    <form method="POST">
 
-            <label for="id_agricultor">Agricultor</label>
-            <select name="id_agricultor" id="id_agricultor" required>
-                <option value="">Selecione um agricultor</option>
+        <label for="id_agricultor">Agricultor</label>
 
-                {% for agricultor in agricultores %}
-                    <option
-                        value="{{ agricultor.id_agricultor }}"
-                        {% if produto.get('id_agricultor')|string == agricultor.id_agricultor|string %}selected{% endif %}
-                    >
-                        {{ agricultor.nome }}
-                    </option>
-                {% endfor %}
-            </select>
+        <select name="id_agricultor" id="id_agricultor" required>
+            <option value="">Selecione um agricultor</option>
 
-            <label for="nome">Nome do produto</label>
-            <input
-                type="text"
-                name="nome"
-                id="nome"
-                maxlength="100"
-                value="{{ produto.get('nome', '') }}"
-                required
-            >
+            {% for agricultor in agricultores %}
+                <option
+                    value="{{ agricultor.id_agricultor }}"
+                    {% if produto.get('id_agricultor')|string == agricultor.id_agricultor|string %}selected{% endif %}
+                >
+                    {{ agricultor.nome }}
+                </option>
+            {% endfor %}
+        </select>
 
-            <label for="categoria">Categoria</label>
-            <select name="categoria" id="categoria" required>
-                <option value="">Selecione uma categoria</option>
+        <label for="nome">Nome do produto</label>
 
-                {% for categoria in categorias %}
-                    <option
-                        value="{{ categoria }}"
-                        {% if produto.get('categoria') == categoria %}selected{% endif %}
-                    >
-                        {{ categoria }}
-                    </option>
-                {% endfor %}
-            </select>
+        <input
+            type="text"
+            name="nome"
+            id="nome"
+            maxlength="100"
+            value="{{ produto.get('nome', '') }}"
+            required
+        >
 
-            <label for="unidade">Unidade de medida</label>
-            <select name="unidade" id="unidade" required>
-                <option value="">Selecione uma unidade</option>
+        <label for="categoria">Categoria</label>
 
-                {% for unidade in unidades %}
-                    <option
-                        value="{{ unidade }}"
-                        {% if produto.get('unidade') == unidade %}selected{% endif %}
-                    >
-                        {{ unidade }}
-                    </option>
-                {% endfor %}
-            </select>
+        <select name="categoria" id="categoria" required>
+            <option value="">Selecione uma categoria</option>
 
-            <label for="quantidade">Quantidade disponível</label>
-            <input
-                type="number"
-                name="quantidade"
-                id="quantidade"
-                min="0.01"
-                step="0.01"
-                value="{{ produto.get('quantidade', '') }}"
-                required
-            >
+            {% for categoria in categorias %}
+                <option
+                    value="{{ categoria }}"
+                    {% if produto.get('categoria') == categoria %}selected{% endif %}
+                >
+                    {{ categoria }}
+                </option>
+            {% endfor %}
+        </select>
 
+        <label for="unidade">Unidade de medida</label>
+
+        <select name="unidade" id="unidade" required>
+            <option value="">Selecione uma unidade</option>
+
+            {% for unidade in unidades %}
+                <option
+                    value="{{ unidade }}"
+                    {% if produto.get('unidade') == unidade %}selected{% endif %}
+                >
+                    {{ unidade }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="quantidade">Quantidade disponível</label>
+
+        <input
+            type="number"
+            name="quantidade"
+            id="quantidade"
+            min="0.01"
+            step="0.01"
+            value="{{ produto.get('quantidade', '') }}"
+            required
+        >
+
+        <div class="produtos-acoes">
             <button type="submit">Cadastrar produto</button>
 
-        </form>
+            <a class="botao" href="{{ url_for('produtos.listar') }}">
+                Voltar
+            </a>
+        </div>
 
-        <a href="{{ url_for('produtos.listar') }}">Voltar para produtos</a>
-    </main>
+    </form>
 
-</body>
-</html>
+</div>
+
+{% endblock %}

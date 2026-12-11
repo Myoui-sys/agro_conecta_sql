@@ -78,7 +78,7 @@ O banco de dados, denominado `agro_conecta_sistema`, é composto por sete tabela
 | `produtos` | Mantém o catálogo de produtos agrícolas. |
 | `editais` | Armazena os editais publicados pelas prefeitura. |
 | `agricultor_produto` | Relaciona os agricultores aos produtos disponíveis e suas quantidades. |
-| `edital_produto` | Relaciona os editais aos produtos solicitados e suas quantidades. |
+| `editais_produto` | Relaciona os editais aos produtos solicitados e suas quantidades. |
 | `escolas` | Armazena os dados das escolas vinculadas às prefeitura. |
 
 ## 5. Relacionamentos
@@ -91,10 +91,10 @@ O banco utiliza chaves primárias e estrangeiras para estabelecer os relacioname
 | Prefeitura → Escolas | 1:N |
 | Agricultores → Agricultor_Produto | 1:N |
 | Produtos → Agricultor_Produto | 1:N |
-| Editais → Edital_Produto | 1:N |
-| Produtos → Edital_Produto | 1:N |
+| Editais → editais_Produto | 1:N |
+| Produtos → editais_Produto | 1:N |
 
-As tabelas `agricultor_produto` e `edital_produto` implementam os relacionamentos muitos para muitos entre agricultores e produtos, e entre editais e produtos.
+As tabelas `agricultor_produto` e `editais_produto` implementam os relacionamentos muitos para muitos entre agricultores e produtos, e entre editais e produtos.
 
 ## 6. Tipos de dados e restrições
 
@@ -121,7 +121,7 @@ A estrutura do banco considera as seguintes regras:
 - Os agricultores podem disponibilizar diferentes produtos.
 - As quantidades disponíveis podem ser atualizadas.
 - Os editais possuem datas de abertura e encerramento.
-- Cada edital pertence a uma prefeitura.
+- Cada editais pertence a uma prefeitura.
 - Os editais podem solicitar diferentes produtos e quantidades.
 - O sistema organiza os cadastros e as informações dos editais, sem controlar o processo de inscrição dos agricultores.
 
