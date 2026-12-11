@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Agro Conecta - Conectando Agricultores à Editais{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header>
+    <strong>Agro Conecta</strong>
+
+<nav>
+    <a href="{{ url_for('inicio') }}">Início</a>
+    <a href="{{ url_for('agricultores.listar') }}">Agricultores</a>
+    <a href="{{ url_for('produtos.listar') }}">Produtos</a>
+    <a href="{{ url_for('prefeitura.listar') }}">Prefeitura</a>
+    <a href="{{ url_for('editais.listar') }}">Editais</a>
+    <a href="{{ url_for('area_agricultor.escolher') }}">Área do agricultor</a>
+
+</nav>
+
+  </header>
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <p class="aviso {{ categoria }}">{{ texto }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -4,7 +4,7 @@
 BANCO = {
     "host": "localhost",
     "user": "root",
-    "port": 3307,
+    "port": 3306,
     "password": "root",
     "database": "agro_conecta_sistema",
 }

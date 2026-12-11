@@ -1,3 +1,17 @@
+-- =====================================================================
+-- Agro Conecta - Script completo do banco
+--
+-- Cria o banco, as tabelas e os dados iniciais, já com as atualizações:
+-- - editais e editais_produto usam a chave id_edital;
+-- - editais tem a coluna exige_caf (1 = o edital exige CAF do agricultor);
+-- - editais_produto tem preço máximo por kg;
+-- - dados de exemplo para testar o motor de compatibilidade.
+--
+-- Rode em um banco NOVO. Se o banco já existir, apague antes com:
+--     DROP DATABASE agro_conecta_sistema;
+-- (isso apaga todos os dados cadastrados)
+-- =====================================================================
+
 
 CREATE DATABASE IF NOT EXISTS agro_conecta_sistema
 CHARACTER SET utf8mb4
@@ -76,7 +90,7 @@ CREATE TABLE produtos (
 -- Tabela de Editais
 
 CREATE TABLE editais (
-    id_editais INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_edital INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_prefeitura INT NOT NULL,
     titulo VARCHAR(150) NOT NULL,
     descricao TEXT,
@@ -84,6 +98,7 @@ CREATE TABLE editais (
     data_abertura DATE NOT NULL,
     data_encerramento DATE NOT NULL,
     orcamento_total DECIMAL(12,2),
+    exige_caf BOOLEAN NOT NULL DEFAULT TRUE,
     status ENUM(
         'aberto',
         'encerrado',
@@ -133,16 +148,16 @@ CREATE TABLE agricultor_produto (
 -- Tabela Relacional de editais e Produto
 
 CREATE TABLE editais_produto (
-    id_editais INT NOT NULL,
+    id_edital INT NOT NULL,
     id_produto INT NOT NULL,
     quantidade_solicitada DECIMAL(10,2) NOT NULL,
     preco_maximo_kg DECIMAL(10,2),
 
-    PRIMARY KEY (id_editais, id_produto),
+    PRIMARY KEY (id_edital, id_produto),
 
     CONSTRAINT fk_editais_produto_edital
-        FOREIGN KEY (id_editais)
-        REFERENCES editais(id_editais),
+        FOREIGN KEY (id_edital)
+        REFERENCES editais(id_edital),
 
     CONSTRAINT fk_editais_produto_produto
         FOREIGN KEY (id_produto)
@@ -297,7 +312,7 @@ INSERT INTO agricultores (
     'individual',
     'João Silva',
     '00000000001',
-    NULL,
+    'PE012345678901',
     NULL,
     '81990000001',
     NULL,
@@ -436,14 +451,15 @@ INSERT INTO agricultor_produto (
     id_agricultor,
     id_produto,
     quantidade,
+    preco_por_kg,
     observacao
 ) VALUES
-(1, 1, 200.00, 'Produção de macaxeira'),
-(1, 2, 80.00, 'Produção de coentro'),
-(1, 3, 150.00, 'Produção de banana prata'),
-(11, 4, 120.00, 'Produção de alface'),
-(11, 5, 300.00, 'Produção de batata-doce'),
-(11, 6, 90.00, 'Produção de feijão verde');
+(1, 1, 200.00, 3.50, 'Produção de macaxeira'),
+(1, 2, 80.00, 8.00, 'Produção de coentro'),
+(1, 3, 150.00, 4.20, 'Produção de banana prata'),
+(11, 4, 120.00, NULL, 'Produção de alface'),
+(11, 5, 300.00, NULL, 'Produção de batata-doce'),
+(11, 6, 90.00, NULL, 'Produção de feijão verde');
 
 
 -- Inserção de dados na tabela Editais
@@ -493,6 +509,27 @@ INSERT INTO editais (
     '2027-03-05',
     'aberto'
 );
+
+
+-- Inserção de dados na tabela Relacional de Editais e Produto
+-- (produtos que cada edital pede; usados pelo motor de compatibilidade)
+
+INSERT INTO editais_produto (
+    id_edital,
+    id_produto,
+    quantidade_solicitada,
+    preco_maximo_kg
+) VALUES
+-- Edital 1 (Itacuruba): macaxeira e banana
+(1, 1, 150.00, 4.00),
+(1, 3, 100.00, 5.00),
+-- Edital 2 (Ingazeira): macaxeira e coentro
+(2, 1, 250.00, 4.00),
+(2, 2, 50.00, 7.00),
+-- Edital 3 (Calumbi): alface, batata-doce e feijão verde
+(3, 4, 100.00, NULL),
+(3, 5, 200.00, NULL),
+(3, 6, 80.00, NULL);
 
 
 -- CADASTRO DAS ESCOLAS
@@ -679,7 +716,7 @@ SELECT
     ep.preco_maximo_kg
 FROM editais_produto ep
 INNER JOIN editais e
-    ON ep.id_editais = e.id_editais
+    ON ep.id_edital = e.id_edital
 INNER JOIN prefeitura pr
     ON e.id_prefeitura = pr.id_prefeitura
 INNER JOIN produtos p

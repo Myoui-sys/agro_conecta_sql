@@ -2,14 +2,16 @@
 Área do Agricultor
 Agro Conecta
 
-O próprio agricultor entra com CPF e senha e pode:
+O agricultor escolhe o próprio nome na lista e pode:
 - ver o painel com o resumo (CAF, produtos e editais compatíveis);
-- atualizar os próprios dados e trocar a senha;
+- atualizar os próprios dados;
 - inativar (e reativar) o próprio cadastro;
 - cadastrar, editar, inativar, reativar e excluir os próprios produtos;
 - ver a compatibilidade com cada edital aberto.
 
-No primeiro acesso, o agricultor cria a senha (a coluna senha_hash começa vazia).
+Todas as páginas têm o id do agricultor no endereço, por exemplo:
+    /minha-area/1/            -> painel do agricultor 1
+    /minha-area/1/produtos    -> produtos do agricultor 1
 """
 
 from datetime import date
@@ -17,10 +19,9 @@ from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 from flask import (
-    Blueprint, render_template, request, redirect, url_for, flash, session, g
+    Blueprint, render_template, request, redirect, url_for, flash, g, current_app
 )
 from mysql.connector import Error
-from werkzeug.security import generate_password_hash, check_password_hash
 
 from db import consultar, consultar_um, executar
 from modulos.agricultores import (
@@ -32,30 +33,39 @@ from servicos.compatibilidade import verificar_compatibilidade
 
 bp = Blueprint("area_agricultor", __name__, url_prefix="/minha-area")
 
-TAMANHO_MINIMO_SENHA = 6
-
 
 # ---------------------------------------------------------------------
-# Login
+# Id do agricultor no endereço
 # ---------------------------------------------------------------------
 
-def login_obrigatorio(funcao):
-    """Só deixa entrar na página quem fez login. Guarda o agricultor em g.agricultor."""
+@bp.url_value_preprocessor
+def pegar_id_agricultor(endpoint, valores):
+    """Tira o id_agricultor do endereço e guarda em g.id_agricultor."""
+    if valores and "id_agricultor" in valores:
+        g.id_agricultor = valores.pop("id_agricultor")
+
+
+@bp.url_defaults
+def colocar_id_agricultor(endpoint, valores):
+    """Nos url_for desta área, o id_agricultor entra sozinho no link."""
+    if (
+        "id_agricultor" not in valores
+        and g.get("id_agricultor")
+        and current_app.url_map.is_endpoint_expecting(endpoint, "id_agricultor")
+    ):
+        valores["id_agricultor"] = g.id_agricultor
+
+
+def agricultor_obrigatorio(funcao):
+    """Carrega o agricultor do endereço em g.agricultor."""
 
     @wraps(funcao)
     def verificar(*args, **kwargs):
-        id_agricultor = session.get("id_agricultor")
-
-        if not id_agricultor:
-            flash("Entre com seu CPF e senha para continuar.", "erro")
-            return redirect(url_for("area_agricultor.entrar"))
-
-        g.agricultor = carregar_agricultor(id_agricultor)
+        g.agricultor = carregar_agricultor(g.id_agricultor)
 
         if g.agricultor is None:
-            session.pop("id_agricultor", None)
-            flash("Cadastro não encontrado. Entre novamente.", "erro")
-            return redirect(url_for("area_agricultor.entrar"))
+            flash("Agricultor não encontrado.", "erro")
+            return redirect(url_for("area_agricultor.escolher"))
 
         return funcao(*args, **kwargs)
 
@@ -77,79 +87,25 @@ def carregar_agricultor(id_agricultor):
     )
 
 
-@bp.route("/entrar", methods=["GET", "POST"])
-def entrar():
-    if request.method == "POST":
-        cpf = limpar_documento(request.form.get("cpf"))
-        senha = request.form.get("senha", "")
+@bp.route("/")
+def escolher():
+    """Lista para o agricultor escolher o próprio nome."""
 
-        agricultor = consultar_um(
-            "SELECT id_agricultor, nome, senha_hash FROM agricultores WHERE cpf = %s",
-            (cpf,),
-        )
+    id_agricultor = request.args.get("id_agricultor", type=int)
 
-        if agricultor is None:
-            flash("CPF não encontrado. Procure a prefeitura para fazer seu cadastro.", "erro")
-            return render_template("area_agricultor/entrar.html", cpf=cpf)
+    if id_agricultor:
+        return redirect(url_for("area_agricultor.painel", id_agricultor=id_agricultor))
 
-        if not agricultor["senha_hash"]:
-            flash("Este é o seu primeiro acesso. Crie uma senha.", "ok")
-            return redirect(url_for("area_agricultor.primeiro_acesso", cpf=cpf))
-
-        if not check_password_hash(agricultor["senha_hash"], senha):
-            flash("CPF ou senha incorretos.", "erro")
-            return render_template("area_agricultor/entrar.html", cpf=cpf)
-
-        session.clear()
-        session["id_agricultor"] = agricultor["id_agricultor"]
-        session["nome_agricultor"] = agricultor["nome"]
-        return redirect(url_for("area_agricultor.painel"))
-
-    return render_template("area_agricultor/entrar.html", cpf="")
-
-
-@bp.route("/primeiro-acesso", methods=["GET", "POST"])
-def primeiro_acesso():
-    cpf = limpar_documento(request.values.get("cpf"))
-
-    if request.method == "POST":
-        senha = request.form.get("senha", "")
-        confirmar = request.form.get("confirmar", "")
-
-        agricultor = consultar_um(
-            "SELECT id_agricultor, nome, senha_hash FROM agricultores WHERE cpf = %s",
-            (cpf,),
-        )
-
-        if agricultor is None:
-            flash("CPF não encontrado.", "erro")
-        elif agricultor["senha_hash"]:
-            flash("Este CPF já tem senha. Use a tela de entrar.", "erro")
-            return redirect(url_for("area_agricultor.entrar"))
-        elif len(senha) < TAMANHO_MINIMO_SENHA:
-            flash(f"A senha deve ter pelo menos {TAMANHO_MINIMO_SENHA} caracteres.", "erro")
-        elif senha != confirmar:
-            flash("As senhas não são iguais.", "erro")
-        else:
-            executar(
-                "UPDATE agricultores SET senha_hash = %s WHERE id_agricultor = %s",
-                (generate_password_hash(senha), agricultor["id_agricultor"]),
-            )
-            session.clear()
-            session["id_agricultor"] = agricultor["id_agricultor"]
-            session["nome_agricultor"] = agricultor["nome"]
-            flash("Senha criada. Bem-vindo à sua área!", "ok")
-            return redirect(url_for("area_agricultor.painel"))
-
-    return render_template("area_agricultor/primeiro_acesso.html", cpf=cpf)
-
-
-@bp.route("/sair")
-def sair():
-    session.pop("id_agricultor", None)
-    session.pop("nome_agricultor", None)
-    flash("Você saiu da sua área.", "ok")
-    return redirect(url_for("area_agricultor.entrar"))
+    agricultores = consultar(
+        """
+        SELECT a.id_agricultor, a.nome, a.status, p.municipio, p.uf
+        FROM agricultores a
+        INNER JOIN prefeitura p
+            ON p.id_prefeitura = a.id_prefeitura
+        ORDER BY a.nome
+        """
+    )
+    return render_template("area_agricultor/escolher.html", agricultores=agricultores)
 
 
 # ---------------------------------------------------------------------
@@ -190,8 +146,8 @@ def analisar_editais(agricultor):
     return resultados
 
 
-@bp.route("/")
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/")
+@agricultor_obrigatorio
 def painel():
     agricultor = g.agricultor
 
@@ -225,7 +181,7 @@ def painel():
 
 
 # ---------------------------------------------------------------------
-# Meus dados, senha, inativar/reativar cadastro
+# Meus dados, inativar/reativar cadastro
 # ---------------------------------------------------------------------
 
 def ler_meus_dados():
@@ -271,8 +227,8 @@ def validar_meus_dados(dados):
     return None
 
 
-@bp.route("/meus-dados", methods=["GET", "POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/meus-dados", methods=["GET", "POST"])
+@agricultor_obrigatorio
 def meus_dados():
     agricultor = g.agricultor
 
@@ -301,7 +257,6 @@ def meus_dados():
                         agricultor["id_agricultor"],
                     ),
                 )
-                session["nome_agricultor"] = dados["nome"]
                 flash("Seus dados foram atualizados.", "ok")
                 return redirect(url_for("area_agricultor.meus_dados"))
             except Error as e:
@@ -320,31 +275,8 @@ def meus_dados():
     )
 
 
-@bp.route("/alterar-senha", methods=["POST"])
-@login_obrigatorio
-def alterar_senha():
-    atual = request.form.get("senha_atual", "")
-    nova = request.form.get("nova_senha", "")
-    confirmar = request.form.get("confirmar", "")
-
-    if not check_password_hash(g.agricultor["senha_hash"] or "", atual):
-        flash("A senha atual está incorreta.", "erro")
-    elif len(nova) < TAMANHO_MINIMO_SENHA:
-        flash(f"A nova senha deve ter pelo menos {TAMANHO_MINIMO_SENHA} caracteres.", "erro")
-    elif nova != confirmar:
-        flash("As novas senhas não são iguais.", "erro")
-    else:
-        executar(
-            "UPDATE agricultores SET senha_hash = %s WHERE id_agricultor = %s",
-            (generate_password_hash(nova), g.agricultor["id_agricultor"]),
-        )
-        flash("Senha alterada.", "ok")
-
-    return redirect(url_for("area_agricultor.meus_dados"))
-
-
-@bp.route("/inativar-cadastro", methods=["POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/inativar-cadastro", methods=["POST"])
+@agricultor_obrigatorio
 def inativar_cadastro():
     # Não apaga nada: só muda o status. O agricultor pode reativar depois.
     executar(
@@ -359,8 +291,8 @@ def inativar_cadastro():
     return redirect(url_for("area_agricultor.painel"))
 
 
-@bp.route("/reativar-cadastro", methods=["POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/reativar-cadastro", methods=["POST"])
+@agricultor_obrigatorio
 def reativar_cadastro():
     executar(
         "UPDATE agricultores SET status = 'ativo' WHERE id_agricultor = %s",
@@ -450,8 +382,8 @@ def ler_quantidade_preco():
     return dados, None
 
 
-@bp.route("/produtos")
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/produtos")
+@agricultor_obrigatorio
 def produtos():
     meus = consultar(
         """
@@ -469,8 +401,8 @@ def produtos():
     return render_template("area_agricultor/produtos.html", produtos=meus)
 
 
-@bp.route("/produtos/novo", methods=["GET", "POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/produtos/novo", methods=["GET", "POST"])
+@agricultor_obrigatorio
 def produto_novo():
     id_agricultor = g.agricultor["id_agricultor"]
     dados = {}
@@ -558,8 +490,8 @@ def produto_novo():
     )
 
 
-@bp.route("/produtos/<int:id_produto>/editar", methods=["GET", "POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/produtos/<int:id_produto>/editar", methods=["GET", "POST"])
+@agricultor_obrigatorio
 def produto_editar(id_produto):
     produto = carregar_meu_produto(id_produto)
 
@@ -609,8 +541,8 @@ def mudar_status_produto(id_produto, status, mensagem):
     return redirect(url_for("area_agricultor.produtos"))
 
 
-@bp.route("/produtos/<int:id_produto>/inativar", methods=["POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/produtos/<int:id_produto>/inativar", methods=["POST"])
+@agricultor_obrigatorio
 def produto_inativar(id_produto):
     return mudar_status_produto(
         id_produto, "inativo",
@@ -618,14 +550,14 @@ def produto_inativar(id_produto):
     )
 
 
-@bp.route("/produtos/<int:id_produto>/ativar", methods=["POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/produtos/<int:id_produto>/ativar", methods=["POST"])
+@agricultor_obrigatorio
 def produto_ativar(id_produto):
     return mudar_status_produto(id_produto, "ativo", "Produto reativado.")
 
 
-@bp.route("/produtos/<int:id_produto>/excluir", methods=["POST"])
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/produtos/<int:id_produto>/excluir", methods=["POST"])
+@agricultor_obrigatorio
 def produto_excluir(id_produto):
     # Apaga só o produto da lista deste agricultor.
     # O produto continua no catálogo, porque outros agricultores e editais usam.
@@ -644,8 +576,8 @@ def produto_excluir(id_produto):
 # Editais e compatibilidade
 # ---------------------------------------------------------------------
 
-@bp.route("/editais")
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/editais")
+@agricultor_obrigatorio
 def editais():
     resultados = analisar_editais(g.agricultor)
     return render_template(
@@ -655,8 +587,8 @@ def editais():
     )
 
 
-@bp.route("/editais/<int:id_edital>")
-@login_obrigatorio
+@bp.route("/<int:id_agricultor>/editais/<int:id_edital>")
+@agricultor_obrigatorio
 def edital(id_edital):
     dados_edital = consultar_um(
         """

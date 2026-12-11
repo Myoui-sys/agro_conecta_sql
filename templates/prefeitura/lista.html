@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% block titulo %}Prefeitura{% endblock %}
 {% block conteudo %}
@@ -12,7 +11,6 @@
   <a class="botao" href="{{ url_for('prefeitura.nova') }}">+ Nova prefeitura</a>
 </div>
 
-{# Passo 4: colunas da tabela prefeitura #}
 <div class="tabela-container">
   <table>
     <thead>
@@ -35,7 +33,7 @@
       <tr>
         <td>{{ item.razao_social }}</td>
         <td>{{ item.cnpj }}</td>
-        <td>{{ item.municipio }}/{{ item.uf }}</td>
+        <td>{{ item.municipio }}</td>
         <td>{{ item.uf }}</td>
         <td>{{ item.secretaria_responsavel }}</td>
         <td>{{ item.telefone or "-" }}</td>
@@ -54,21 +52,11 @@
           <a href="{{ url_for('prefeitura.editar', id_prefeitura=item.id_prefeitura) }}">
             Editar
           </a>
-
-          {% if item.status == "ativo" %}
-          <form method="post" action="{{ url_for('prefeitura.inativar', id_prefeitura=item.id_prefeitura) }}" class="inline">
-            <button type="submit">Inativar</button>
-          </form>
-          {% else %}
-          <form method="post" action="{{ url_for('prefeitura.ativar', id_prefeitura=item.id_prefeitura) }}" class="inline">
-            <button type="submit">Ativar</button>
-          </form>
-          {% endif %}
         </td>
       </tr>
       {% else %}
       <tr>
-        <td colspan="9" class="tabela-vazia">
+        <td colspan="10" class="tabela-vazia">
           Nenhuma prefeitura cadastrada.
         </td>
       </tr>

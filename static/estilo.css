@@ -667,3 +667,56 @@ a:focus-visible {
         transition: none !important;
     }
 }
+
+/* =========================================
+   COMPATIBILIDADE PARCIAL E ÁREA DO AGRICULTOR
+========================================= */
+
+.status-parcial {
+    background: #FFF4D6;
+    color: #7A5A00;
+}
+
+.status-incompativel {
+    background: var(--erro);
+    color: #8A2F29;
+}
+
+.painel-resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.painel-resumo .card {
+    margin-bottom: 0;
+}
+
+.caf-ok {
+    border-left: 5px solid var(--verde-medio);
+}
+
+.caf-pendente {
+    border-left: 5px solid #C9932B;
+}
+
+.campo-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 19px;
+}
+
+.campo-checkbox input {
+    width: auto;
+    min-height: auto;
+}
+
+.campo-checkbox label {
+    margin: 0;
+}
+
+.zona-perigo {
+    border: 1px solid #E9B8B3;
+}
