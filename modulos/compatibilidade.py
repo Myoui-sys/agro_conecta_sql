@@ -23,14 +23,15 @@ bp = Blueprint(
 )
 
 
-@bp.route("/edital/<int:id_editais>")
-def analisar_edital(id_editais):
+@bp.route("/edital/<int:id_edital>")
+def analisar_edital(id_edital):
+    """Analisa a compatibilidade dos agricultores com um edital."""
 
     # Busca os dados do edital.
     edital = consultar_um(
         """
         SELECT
-            e.id_editais,
+            e.id_edital,
             e.titulo,
             e.descricao,
             e.data_abertura,
@@ -41,9 +42,9 @@ def analisar_edital(id_editais):
         FROM editais e
         INNER JOIN prefeitura p
             ON p.id_prefeitura = e.id_prefeitura
-        WHERE e.id_editais = %s
+        WHERE e.id_edital = %s
         """,
-        (id_editais,)
+        (id_edital,)
     )
 
     if not edital:
@@ -68,10 +69,9 @@ def analisar_edital(id_editais):
 
     # Executa o motor para cada agricultor.
     for agricultor in agricultores:
-
         resultado = verificar_compatibilidade(
             agricultor["id_agricultor"],
-            id_editais
+            id_edital
         )
 
         resultado["nome_agricultor"] = agricultor["nome"]
@@ -89,7 +89,9 @@ def analisar_edital(id_editais):
         if resultado["compativel"]
     )
 
-    total_incompativeis = total_agricultores - total_compativeis
+    total_incompativeis = (
+        total_agricultores - total_compativeis
+    )
 
     return render_template(
         "compatibilidade/lista.html",

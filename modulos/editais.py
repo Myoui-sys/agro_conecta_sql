@@ -53,7 +53,7 @@ def listar():
     itens = consultar(
         """
         SELECT
-            e.id_editais,
+            e.id_edital,
             e.id_prefeitura,
             e.titulo,
             e.descricao,
@@ -129,13 +129,13 @@ def novo():
     )
 
 
-@bp.route("/<int:id_editais>/editar", methods=["GET", "POST"])
-def editar(id_editais):
+@bp.route("/<int:id_edital>/editar", methods=["GET", "POST"])
+def editar(id_edital):
     """Edita um edital cadastrado."""
 
     edital = consultar_um(
-        "SELECT * FROM editais WHERE id_editais = %s",
-        (id_editais,),
+        "SELECT * FROM editais WHERE id_edital = %s",
+        (id_edital,),
     )
 
     if edital is None:
@@ -150,7 +150,7 @@ def editar(id_editais):
 
         if erro:
             flash(erro, "erro")
-            dados["id_editais"] = id_editais
+            dados["id_edital"] = id_edital
 
             return render_template(
                 "editais/form.html",
@@ -169,9 +169,9 @@ def editar(id_editais):
                     telefone = %s,
                     data_abertura = %s,
                     data_encerramento = %s
-                WHERE id_editais = %s
+                WHERE id_edital = %s
                 """,
-                valores(dados) + (id_editais,),
+                valores(dados) + (id_edital,),
             )
 
             flash("Edital atualizado com sucesso.", "ok")
@@ -179,7 +179,7 @@ def editar(id_editais):
 
         except Error as e:
             flash(mensagem_erro(e), "erro")
-            dados["id_editais"] = id_editais
+            dados["id_edital"] = id_edital
 
             return render_template(
                 "editais/form.html",
@@ -194,13 +194,13 @@ def editar(id_editais):
     )
 
 
-@bp.route("/<int:id_editais>/inativar", methods=["POST"])
-def inativar(id_editais):
+@bp.route("/<int:id_edital>/inativar", methods=["POST"])
+def inativar(id_edital):
     """Cancela um edital sem excluir seu registro."""
 
     edital = consultar_um(
-        "SELECT id_editais FROM editais WHERE id_editais = %s",
-        (id_editais,),
+        "SELECT id_edital FROM editais WHERE id_edital = %s",
+        (id_edital,),
     )
 
     if edital is None:
@@ -211,9 +211,9 @@ def inativar(id_editais):
         """
         UPDATE editais
         SET status = 'cancelado'
-        WHERE id_editais = %s
+        WHERE id_edital = %s
         """,
-        (id_editais,),
+        (id_edital,),
     )
 
     flash("Edital cancelado com sucesso.", "ok")

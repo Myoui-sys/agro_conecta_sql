@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Produtos do Edital - Agro Conecta{% endblock %}
+
+{% block conteudo %}
+
+<main class="container">
+
+    <section class="pagina-cabecalho">
+        <div>
+            <h1>Produtos solicitados</h1>
+            <p>Gerencie os produtos e as quantidades necessárias para este edital.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>{{ edital.titulo }}</h2>
+        <p>
+            <strong>Status:</strong>
+            {{ edital.status }}
+        </p>
+    </section>
+
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem {{ categoria }}">
+                    {{ mensagem }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="card">
+        <h2>Adicionar produto</h2>
+
+        {% if catalogo %}
+
+            <form method="POST"
+                  action="{{ url_for('edital_produtos.listar', id_edital=id_edital) }}">
+
+                <div class="campo">
+                    <label for="id_produto">Produto</label>
+
+                    <select name="id_produto" id="id_produto" required>
+                        <option value="">Selecione um produto</option>
+
+                        {% for produto in catalogo %}
+                            <option value="{{ produto.id_produto }}">
+                                {{ produto.nome }} - {{ produto.categoria }}
+                                ({{ produto.unidade_padrao }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="quantidade_solicitada">
+                        Quantidade solicitada
+                    </label>
+
+                    <input
+                        type="number"
+                        name="quantidade_solicitada"
+                        id="quantidade_solicitada"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Ex.: 150"
+                        required
+                    >
+                </div>
+
+                <div class="form-acoes">
+                    <button type="submit" class="botao">
+                        Adicionar produto
+                    </button>
+                </div>
+
+            </form>
+
+        {% else %}
+
+            <p>
+                Ainda não existem produtos cadastrados no catálogo.
+                Cadastre produtos primeiro na área de produtos.
+            </p>
+
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Produtos deste edital</h2>
+
+        {% if produtos_edital %}
+
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Quantidade solicitada</th>
+                            <th>Unidade</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for produto in produtos_edital %}
+                            <tr>
+                                <td>{{ produto.nome }}</td>
+                                <td>{{ produto.categoria }}</td>
+                                <td>{{ produto.quantidade_solicitada }}</td>
+                                <td>{{ produto.unidade_padrao }}</td>
+                                <td>
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'edital_produtos.remover',
+                                            id_edital=id_edital,
+                                            id_produto=produto.id_produto
+                                        ) }}"
+                                        onsubmit="return confirm('Deseja remover este produto do edital?');"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="botao-secundario"
+                                        >
+                                            Remover
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="card">
+                <p>
+                    Nenhum produto foi adicionado a este edital ainda.
+                </p>
+            </div>
+
+        {% endif %}
+    </section>
+
+    <section class="form-acoes">
+        <a
+            href="{{ url_for('compatibilidade.analisar_edital', id_edital=id_edital) }}"
+            class="botao"
+        >
+            Analisar compatibilidade
+        </a>
+
+        <a
+            href="{{ url_for('editais.listar') }}"
+            class="botao-secundario"
+        >
+            Voltar para editais
+        </a>
+    </section>
+
+</main>
+
+{% endblock %}

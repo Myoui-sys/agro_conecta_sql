@@ -1,4 +1,9 @@
 
+/* =========================================
+   AGRO CONECTA
+   Identidade visual: verde, marrom e branco
+========================================= */
+
 :root {
     --verde-escuro: #315C3B;
     --verde-medio: #668B57;
@@ -11,11 +16,16 @@
     --borda: #DDE4D8;
     --erro: #FCE8E6;
     --sucesso: #E2F2E3;
+    --sombra: 0 3px 12px rgba(49, 92, 59, 0.07);
 }
 
-/* Configurações gerais */
+/* =========================================
+   RESET E CONFIGURAÇÕES GERAIS
+========================================= */
 
 * {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
@@ -24,16 +34,11 @@ html {
 }
 
 body {
-    font-family: Arial, sans-serif;
-    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
     background: var(--fundo);
     color: var(--texto);
-    line-height: 1.5;
-}
-
-img {
-    max-width: 100%;
-    height: auto;
+    line-height: 1.6;
+    min-height: 100vh;
 }
 
 a {
@@ -41,85 +46,146 @@ a {
     text-decoration: none;
 }
 
-a:hover {
-    color: var(--marrom);
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }
 
-/* Cabeçalho */
+img {
+    max-width: 100%;
+}
+
+/* =========================================
+   CABEÇALHO
+========================================= */
 
 header {
+    width: 100%;
+    min-height: 76px;
+    padding: 16px 5%;
     background: var(--verde-escuro);
     color: var(--branco);
-    padding: 16px 28px;
+
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    align-items: center;
     flex-wrap: wrap;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+    gap: 18px;
+
+    box-shadow: var(--sombra);
+}
+
+header strong {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
 }
 
 header nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px 18px;
+    gap: 10px 22px;
 }
 
-header a {
+header nav a {
     color: var(--branco);
-    font-weight: 500;
-    transition: color 0.2s;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s ease;
 }
 
-header a:hover {
+header nav a:hover {
     color: #D5E8C9;
 }
 
-/* Conteúdo principal */
+/* =========================================
+   CONTEÚDO PRINCIPAL
+========================================= */
 
 main {
     width: calc(100% - 48px);
     max-width: 1450px;
     margin: 0 auto;
-    padding: 32px 0;
+    padding: 32px 0 50px;
 }
 
 h1,
 h2,
 h3 {
     color: var(--verde-escuro);
+    line-height: 1.3;
 }
 
 h1 {
-    font-size: 2rem;
+    font-size: 30px;
+    margin-bottom: 8px;
 }
 
 h2 {
-    font-size: 1.5rem;
+    font-size: 23px;
+    margin-bottom: 16px;
 }
 
-/* Cabeçalho das páginas */
+h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+p {
+    margin-bottom: 10px;
+}
+
+section {
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   CABEÇALHO DAS PÁGINAS
+========================================= */
 
 .pagina-cabecalho {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 20px;
-    margin-bottom: 24px;
+    margin-bottom: 26px;
 }
 
-.pagina-cabecalho h1,
-.pagina-cabecalho h2 {
+.pagina-cabecalho h1 {
     margin: 0;
 }
 
 .pagina-cabecalho p {
     color: #6B7568;
-    margin: 6px 0 0;
+    margin-top: 7px;
 }
 
-/* Formulários */
+/* =========================================
+   CARDS E CONTEÚDOS
+========================================= */
+
+.card,
+.produtos-conteudo {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--sombra);
+}
+
+.card p {
+    color: #59645A;
+}
+
+/* =========================================
+   FORMULÁRIOS
+========================================= */
 
 form {
     width: 100%;
@@ -130,12 +196,13 @@ form {
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
-    margin-bottom: 20px;
+    margin-bottom: 19px;
 }
 
 label {
     display: block;
-    margin: 0 0 7px;
+    margin-bottom: 7px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--verde-escuro);
 }
@@ -144,16 +211,18 @@ input,
 select,
 textarea {
     display: block;
-    padding: 11px 13px;
     width: 100%;
-    max-width: 500px;
-    min-height: 42px;
+    max-width: 550px;
+    min-height: 43px;
+    padding: 11px 13px;
+
     border: 1px solid var(--borda);
     border-radius: 7px;
+
     background: var(--branco);
     color: var(--texto);
-    font-family: inherit;
-    font-size: 14px;
+    outline: none;
+
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -165,12 +234,13 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-    outline: none;
     border-color: var(--verde-medio);
     box-shadow: 0 0 0 3px rgba(102, 139, 87, 0.15);
 }
 
-/* Botões */
+/* =========================================
+   BOTÕES
+========================================= */
 
 button,
 .botao {
@@ -178,40 +248,34 @@ button,
     align-items: center;
     justify-content: center;
     gap: 7px;
+
+    min-height: 42px;
+    padding: 10px 17px;
+
     background: var(--verde-escuro);
     color: var(--branco);
+
     border: none;
     border-radius: 7px;
-    padding: 11px 18px;
-    min-height: 42px;
+
     cursor: pointer;
-    text-decoration: none;
-    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     text-align: center;
-    white-space: normal;
-    transition: background 0.2s, transform 0.2s;
+
+    transition: background 0.2s ease;
 }
 
 button:hover,
 .botao:hover {
     background: var(--verde-medio);
     color: var(--branco);
-    transform: translateY(-1px);
 }
-
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* Variações dos botões */
 
 .botao-secundario {
     background: var(--marrom-claro);
     color: var(--marrom);
+    border: 1px solid #E4D7C9;
 }
 
 .botao-secundario:hover {
@@ -229,49 +293,138 @@ button:disabled {
     color: var(--branco);
 }
 
-/* Organização das ações */
+/* =========================================
+   ORGANIZAÇÃO DOS BOTÕES
+========================================= */
 
+.form-acoes,
 .produtos-acoes,
-.acoes-botoes,
-.form-acoes {
+.acoes-botoes {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 22px;
 }
 
-.produtos-acoes form,
-.acoes-botoes form,
-.form-acoes form {
-    display: inline-flex;
+.acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.acoes form {
     width: auto;
     margin: 0;
 }
 
-.produtos-acoes button,
-.produtos-acoes .botao,
-.acoes-botoes button,
-.acoes-botoes .botao,
-.form-acoes button,
-.form-acoes .botao {
+.acoes button {
     margin: 0;
 }
 
-/* Formulários e avisos */
+/* =========================================
+   TABELAS
+========================================= */
 
-form.inline {
+.tabela-container,
+.tabela-responsiva {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    box-shadow: var(--sombra);
+    margin-bottom: 24px;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    background: var(--branco);
+}
+
+th,
+td {
+    padding: 14px 13px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--borda);
+}
+
+th {
+    background: var(--verde-claro);
+    color: var(--verde-escuro);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+td {
+    font-size: 14px;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover td {
+    background: #FAFCF8;
+}
+
+td form {
     display: inline-flex;
     width: auto;
 }
+
+/* =========================================
+   STATUS
+========================================= */
+
+.status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.status-ativo,
+.status-aberto,
+.status.ativo {
+    background: var(--sucesso);
+    color: var(--verde-escuro);
+}
+
+.status-inativo,
+.status-cancelado,
+.status.inativo {
+    background: var(--erro);
+    color: #A63D36;
+}
+
+.status-encerrado {
+    background: var(--marrom-claro);
+    color: var(--marrom);
+}
+
+/* =========================================
+   MENSAGENS DO FLASK
+========================================= */
 
 .aviso {
-    padding: 12px 16px;
+    padding: 13px 16px;
     border-radius: 7px;
-    margin: 16px 0;
+    margin-bottom: 17px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
-.aviso.ok {
+.aviso.ok,
+.aviso.sucesso {
     background: var(--sucesso);
     color: #285C32;
     border-left: 4px solid var(--verde-medio);
@@ -283,307 +436,196 @@ form.inline {
     border-left: 4px solid #C94B43;
 }
 
-/* Tabelas */
+/* =========================================
+   TEXTOS AUXILIARES
+========================================= */
 
-.tabela-container {
-    width: 100%;
-    overflow-x: auto;
-    border-radius: 10px;
-    background: var(--branco);
-    box-shadow: 0 2px 8px rgba(49, 92, 59, 0.06);
-    -webkit-overflow-scrolling: touch;
-}
-
-table {
-    border-collapse: collapse;
-    width: 100%;
-    min-width: 850px;
-    background: var(--branco);
-    table-layout: auto;
-}
-
-th,
-td {
-    border-bottom: 1px solid var(--borda);
-    padding: 14px 12px;
-    text-align: left;
-    vertical-align: middle;
-}
-
-th {
-    background: var(--verde-claro);
-    color: var(--verde-escuro);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-td {
-    overflow-wrap: break-word;
-}
-
-tr:last-child td {
-    border-bottom: none;
-}
-
-tr:hover td {
-    background: #FAFCF8;
+.texto-secundario {
+    display: block;
+    color: #6B7568;
+    font-size: 12px;
+    margin-top: 4px;
 }
 
 .tabela-vazia {
-    text-align: center;
-    padding: 30px;
-    color: #6B7568;
-}
-
-/* Ações nas tabelas */
-
-.acoes {
-    min-width: 150px;
-}
-
-.acoes a,
-.acoes button {
-    margin: 3px;
-}
-
-.acoes form {
-    display: inline-flex;
-    width: auto;
-    margin: 3px;
-}
-
-.acoes button {
-    padding: 8px 11px;
-    min-height: 34px;
-    font-size: 12px;
-}
-
-/* Situação */
-
-.status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: capitalize;
-}
-
-.status.ativo {
-    background: #E2F2E3;
-    color: #315C3B;
-}
-
-.status.inativo {
-    background: #F1E9DF;
-    color: #79563B;
-}
-
-/* Módulo de produtos */
-
-.produtos-conteudo {
-    width: 100%;
     background: var(--branco);
-    padding: 30px;
-    border: 1px solid var(--borda);
+    border: 1px dashed #C8D5C3;
     border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(49, 92, 59, 0.06);
-}
-
-.produtos-conteudo form {
-    margin-top: 20px;
-}
-
-.produtos-conteudo input,
-.produtos-conteudo select {
-    max-width: 550px;
-}
-
-.produtos-conteudo button {
-    margin-top: 0;
-}
-
-.produtos-conteudo .tabela-container {
-    margin-top: 20px;
-}
-
-.produtos-conteudo table {
-    min-width: 650px;
-}
-
-.produtos-conteudo .campo-descricao {
-    color: #6B7568;
-    margin-top: 6px;
-    font-size: 14px;
-}
-
-.produtos-vazio {
-    padding: 24px;
-    margin-top: 20px;
+    padding: 35px 20px;
     text-align: center;
-    background: var(--verde-claro);
-    color: var(--verde-escuro);
-    border-radius: 8px;
-}
-
-/* Textos auxiliares */
-
-.texto-secundario {
     color: #6B7568;
 }
 
-.texto-obrigatorio {
-    color: #A63D36;
+.tabela-vazia h3 {
+    margin-bottom: 10px;
 }
 
-/* Notebook */
+/* =========================================
+   COMPATIBILIDADE
+========================================= */
 
-@media (max-width: 1200px) {
+.resumo-compatibilidade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.resumo-compatibilidade .card {
+    margin: 0;
+    border-top: 4px solid var(--verde-medio);
+}
+
+.numero-resumo {
+    color: var(--verde-escuro);
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.resultado-card {
+    margin-bottom: 18px;
+}
+
+.resultado-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--borda);
+    margin-bottom: 15px;
+}
+
+.detalhes-edital {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.detalhes-produtos {
+    background: #F8FAF7;
+    border-left: 4px solid var(--verde-medio);
+    border-radius: 7px;
+    padding: 15px;
+    margin-top: 16px;
+}
+
+.detalhes-produtos h4 {
+    color: var(--marrom);
+    margin-bottom: 10px;
+}
+
+.detalhes-produtos ul {
+    padding-left: 20px;
+}
+
+.detalhes-produtos li {
+    margin-bottom: 8px;
+}
+
+.lista-resultados {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* =========================================
+   RESPONSIVIDADE - TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+    header {
+        padding: 15px 4%;
+    }
+
     main {
         width: calc(100% - 36px);
     }
 
-    header {
-        padding: 14px 22px;
+    .resumo-compatibilidade {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-/* Tablets */
-
-@media (max-width: 768px) {
-    header {
-        padding: 14px 18px;
-        gap: 12px;
-    }
-
-    header nav {
-        gap: 10px 14px;
-    }
-
-    main {
-        width: calc(100% - 28px);
-        padding: 24px 0;
-    }
-
-    h1 {
-        font-size: 1.7rem;
-    }
-
-    h2 {
-        font-size: 1.35rem;
-    }
-
-    .pagina-cabecalho {
-        align-items: flex-start;
-    }
-
-    input,
-    select,
-    textarea {
-        max-width: 100%;
-    }
-
-    .produtos-conteudo {
-        padding: 22px;
-    }
-}
-
-/* Celulares */
+/* =========================================
+   RESPONSIVIDADE - CELULARES
+========================================= */
 
 @media (max-width: 600px) {
     header {
         flex-direction: column;
         align-items: flex-start;
         padding: 16px;
-        gap: 12px;
+        gap: 13px;
     }
 
     header nav {
         width: 100%;
-        gap: 8px 14px;
+        gap: 10px 15px;
     }
 
-    header a {
-        font-size: 14px;
+    header nav a {
+        font-size: 13px;
     }
 
     main {
         width: calc(100% - 24px);
-        padding: 18px 0;
+        padding: 22px 0 35px;
     }
 
     h1 {
-        font-size: 1.5rem;
+        font-size: 25px;
     }
 
     h2 {
-        font-size: 1.2rem;
+        font-size: 20px;
     }
 
     .pagina-cabecalho {
         flex-direction: column;
         align-items: stretch;
-        gap: 14px;
     }
 
     .pagina-cabecalho .botao {
         width: 100%;
     }
 
+    .card,
     .produtos-conteudo {
-        padding: 18px;
+        padding: 17px;
     }
 
+    .resumo-compatibilidade {
+        grid-template-columns: 1fr;
+    }
+
+    .detalhes-edital {
+        grid-template-columns: 1fr;
+    }
+
+    .form-acoes,
     .produtos-acoes,
-    .acoes-botoes,
-    .form-acoes {
+    .acoes-botoes {
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
     }
 
-    .produtos-acoes button,
-    .produtos-acoes .botao,
-    .acoes-botoes button,
-    .acoes-botoes .botao,
-    .form-acoes button,
-    .form-acoes .botao {
+    .form-acoes > *,
+    .produtos-acoes > *,
+    .acoes-botoes > * {
         width: 100%;
-    }
-
-    .produtos-acoes form,
-    .acoes-botoes form,
-    .form-acoes form {
-        width: 100%;
-    }
-
-    .produtos-acoes form button,
-    .acoes-botoes form button,
-    .form-acoes form button {
-        width: 100%;
-    }
-
-    button,
-    .botao {
-        min-height: 44px;
-        padding: 11px 14px;
-    }
-
-    table {
-        font-size: 13px;
-    }
-
-    th,
-    td {
-        padding: 10px;
-    }
-
-    .tabela-container {
-        margin-top: 16px;
     }
 
     .acoes {
-        white-space: normal;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acoes a,
+    .acoes button {
+        width: 100%;
     }
 
     .acoes form {
@@ -591,7 +633,37 @@ tr:hover td {
         width: 100%;
     }
 
-    .acoes button {
+    .acoes form button {
         width: 100%;
+    }
+
+    .resultado-cabecalho {
+        flex-direction: column;
+    }
+
+    .numero-resumo {
+        font-size: 28px;
+    }
+}
+
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #D6A85E;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
     }
 }

@@ -11,8 +11,8 @@
         <div>
             <h1>Análise de Compatibilidade</h1>
             <p>
-                Agricultores que atendem aos produtos e às quantidades
-                solicitadas pelo edital.
+                Confira quais agricultores atendem aos produtos e às
+                quantidades solicitadas pelo edital.
             </p>
         </div>
     </section>
@@ -108,9 +108,9 @@
                                 <ul>
                                     {% for produto in resultado.produtos_compativeis %}
                                         <li>
-                                            {{ produto.nome }}:
+                                            <strong>{{ produto.nome }}</strong>:
                                             {{ produto.quantidade_disponivel }}
-                                            {{ produto.unidade_padrao }}
+                                            {{ produto.unidade }}
                                             disponíveis
                                         </li>
                                     {% endfor %}
@@ -130,19 +130,19 @@
                                             <p>
                                                 Disponível:
                                                 {{ produto.quantidade_disponivel }}
-                                                {{ produto.unidade_padrao }}
+                                                {{ produto.unidade }}
                                             </p>
 
                                             <p>
                                                 Solicitado:
                                                 {{ produto.quantidade_solicitada }}
-                                                {{ produto.unidade_padrao }}
+                                                {{ produto.unidade }}
                                             </p>
 
                                             <p>
                                                 Faltam:
                                                 {{ produto.quantidade_faltante }}
-                                                {{ produto.unidade_padrao }}
+                                                {{ produto.unidade }}
                                             </p>
                                         </li>
                                     {% endfor %}
@@ -158,6 +158,8 @@
                                     {% for produto in resultado.produtos_faltantes %}
                                         <li>
                                             {{ produto.nome }}
+                                            ({{ produto.quantidade_solicitada }}
+                                            {{ produto.unidade }})
                                         </li>
                                     {% endfor %}
                                 </ul>
@@ -180,7 +182,7 @@
     </section>
 
     <div class="form-acoes">
-        <a href="{{ url_for('editais.lista') }}" class="botao-secundario">
+        <a href="{{ url_for('editais.listar') }}" class="botao-secundario">
             Voltar para editais
         </a>
     </div>

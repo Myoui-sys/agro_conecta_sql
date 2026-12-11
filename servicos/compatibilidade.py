@@ -1,3 +1,4 @@
+
 """
 Motor de compatibilidade
 Agro Conecta
@@ -15,7 +16,7 @@ from decimal import Decimal
 from db import consultar, consultar_um
 
 
-def verificar_compatibilidade(id_agricultor, id_editais):
+def verificar_compatibilidade(id_agricultor, id_edital):
     """
     Verifica se um agricultor atende aos produtos e quantidades
     solicitados em um edital.
@@ -23,7 +24,7 @@ def verificar_compatibilidade(id_agricultor, id_editais):
 
     resultado = {
         "id_agricultor": id_agricultor,
-        "id_editais": id_editais,
+        "id_edital": id_edital,
         "compativel": False,
         "mensagem": "",
         "produtos_compativeis": [],
@@ -52,11 +53,11 @@ def verificar_compatibilidade(id_agricultor, id_editais):
     # Verifica se o edital existe e está aberto.
     edital = consultar_um(
         """
-        SELECT id_editais, titulo, status
+        SELECT id_edital, titulo, status
         FROM editais
-        WHERE id_editais = %s
+        WHERE id_edital = %s
         """,
-        (id_editais,)
+        (id_edital,)
     )
 
     if not edital:
@@ -94,9 +95,9 @@ def verificar_compatibilidade(id_agricultor, id_editais):
         FROM editais_produto ep
         INNER JOIN produtos p
             ON p.id_produto = ep.id_produto
-        WHERE ep.id_editais = %s
+        WHERE ep.id_edital = %s
         """,
-        (id_editais,)
+        (id_edital,)
     )
 
     if not produtos_edital:
