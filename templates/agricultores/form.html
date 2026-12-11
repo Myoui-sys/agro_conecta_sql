@@ -141,21 +141,8 @@
 
         <div class="campo">
             <label for="id_prefeitura">Município *</label>
-
-            <select name="id_prefeitura" id="id_prefeitura" required>
-                <option value="">Selecione o município</option>
-
-                {% for p in prefeituras %}
-                    <option
-                        value="{{ p.id_prefeitura }}"
-                        {% if agricultor.get('id_prefeitura')|string == p.id_prefeitura|string %}selected{% endif %}
-                    >
-                        {{ p.municipio }}/{{ p.uf }}
-                    </option>
-                {% endfor %}
-            </select>
+                    {% include "agricultores/_municipio.html" %}
         </div>
-
         <div class="campo">
             <label for="cep">CEP</label>
 

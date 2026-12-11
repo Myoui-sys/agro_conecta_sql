@@ -25,8 +25,10 @@ from mysql.connector import Error
 
 from db import consultar, consultar_um, executar
 from modulos.agricultores import (
-    TIPOS_CADASTRO, limpar_documento, listar_prefeituras, mensagem_erro
+    TIPOS_CADASTRO, limpar_documento, listar_prefeituras, mensagem_erro,
+    ler_municipio, validar_municipio, valores_municipio
 )
+from modulos.prefeitura import UFS
 from modulos.produtos import CATEGORIAS
 from servicos.compatibilidade import verificar_compatibilidade
 
@@ -73,13 +75,18 @@ def agricultor_obrigatorio(funcao):
 
 
 def carregar_agricultor(id_agricultor):
-    """Dados do agricultor com o município da prefeitura."""
+    """Dados do agricultor. O município vem da prefeitura ou do que ele digitou."""
 
     return consultar_um(
         """
-        SELECT a.*, p.municipio, p.uf
+        SELECT
+            a.*,
+            a.municipio AS municipio_digitado,
+            a.uf AS uf_digitada,
+            COALESCE(p.municipio, a.municipio) AS municipio,
+            COALESCE(p.uf, a.uf) AS uf
         FROM agricultores a
-        INNER JOIN prefeitura p
+        LEFT JOIN prefeitura p
             ON p.id_prefeitura = a.id_prefeitura
         WHERE a.id_agricultor = %s
         """,
@@ -98,9 +105,12 @@ def escolher():
 
     agricultores = consultar(
         """
-        SELECT a.id_agricultor, a.nome, a.status, p.municipio, p.uf
+        SELECT
+            a.id_agricultor, a.nome, a.status,
+            COALESCE(p.municipio, a.municipio) AS municipio,
+            COALESCE(p.uf, a.uf) AS uf
         FROM agricultores a
-        INNER JOIN prefeitura p
+        LEFT JOIN prefeitura p
             ON p.id_prefeitura = a.id_prefeitura
         ORDER BY a.nome
         """
@@ -138,7 +148,11 @@ def analisar_editais(agricultor):
     for edital in editais_abertos():
         resultado = verificar_compatibilidade(agricultor["id_agricultor"], edital["id_edital"])
         resultado["edital"] = edital
-        resultado["meu_municipio"] = edital["id_prefeitura"] == agricultor["id_prefeitura"]
+        # Mesmo município: compara o nome e a UF (serve para município digitado também)
+        resultado["meu_municipio"] = (
+            (edital["municipio"] or "").lower() == (agricultor["municipio"] or "").lower()
+            and edital["uf"] == agricultor["uf"]
+        )
         resultados.append(resultado)
 
     ordem = {"compativel": 0, "parcial": 1, "incompativel": 2}
@@ -193,7 +207,7 @@ def ler_meus_dados():
         "cnpj": limpar_documento(f.get("cnpj")),
         "telefone": f.get("telefone", "").strip(),
         "email": f.get("email", "").strip(),
-        "id_prefeitura": f.get("id_prefeitura", type=int),
+        **ler_municipio(),
         "cep": limpar_documento(f.get("cep")),
         "logradouro": f.get("logradouro", "").strip(),
         "numero": f.get("numero", "").strip(),
@@ -215,13 +229,9 @@ def validar_meus_dados(dados):
         return "O CNPJ deve ter 14 números."
     if dados["email"] and "@" not in dados["email"]:
         return "Informe um e-mail válido."
-    if not dados["id_prefeitura"]:
-        return "Selecione o seu município."
-    if consultar_um(
-        "SELECT id_prefeitura FROM prefeitura WHERE id_prefeitura = %s",
-        (dados["id_prefeitura"],),
-    ) is None:
-        return "O município selecionado não existe."
+    erro_municipio = validar_municipio(dados)
+    if erro_municipio:
+        return erro_municipio
     if dados["cep"] and len(dados["cep"]) != 8:
         return "O CEP deve ter 8 números."
     return None
@@ -242,7 +252,8 @@ def meus_dados():
                     """
                     UPDATE agricultores SET
                         tipo_cadastro = %s, nome = %s, caf = %s, cnpj = %s,
-                        telefone = %s, email = %s, id_prefeitura = %s,
+                        telefone = %s, email = %s,
+                        id_prefeitura = %s, municipio = %s, uf = %s,
                         cep = %s, logradouro = %s, numero = %s,
                         complemento = %s, bairro = %s
                     WHERE id_agricultor = %s
@@ -251,7 +262,7 @@ def meus_dados():
                         dados["tipo_cadastro"], dados["nome"],
                         dados["caf"] or None, dados["cnpj"] or None,
                         dados["telefone"] or None, dados["email"] or None,
-                        dados["id_prefeitura"], dados["cep"] or None,
+                        *valores_municipio(dados), dados["cep"] or None,
                         dados["logradouro"] or None, dados["numero"] or None,
                         dados["complemento"] or None, dados["bairro"] or None,
                         agricultor["id_agricultor"],
@@ -265,6 +276,8 @@ def meus_dados():
         flash(erro, "erro")
         dados["cpf"] = agricultor["cpf"]
         dados["status"] = agricultor["status"]
+        dados["municipio_digitado"] = dados["municipio"]
+        dados["uf_digitada"] = dados["uf"]
         agricultor = dados
 
     return render_template(
@@ -272,6 +285,7 @@ def meus_dados():
         agricultor=agricultor,
         tipos_cadastro=TIPOS_CADASTRO,
         prefeituras=listar_prefeituras(agricultor.get("id_prefeitura")),
+        ufs=UFS,
     )
 
 

@@ -1,4 +1,3 @@
-
 """
 Módulo de compatibilidade
 Agro Conecta
@@ -52,16 +51,17 @@ def analisar_edital(id_edital):
         abort(404)
 
     # Busca todos os agricultores ativos.
+    # O município vem da prefeitura ou do que o agricultor digitou.
     agricultores = consultar(
         """
         SELECT
             a.id_agricultor,
             a.nome,
             a.tipo_cadastro,
-            p.municipio,
-            p.uf
+            COALESCE(p.municipio, a.municipio) AS municipio,
+            COALESCE(p.uf, a.uf) AS uf
         FROM agricultores a
-        INNER JOIN prefeitura p
+        LEFT JOIN prefeitura p
             ON p.id_prefeitura = a.id_prefeitura
         WHERE a.status = 'ativo'
         ORDER BY a.nome
