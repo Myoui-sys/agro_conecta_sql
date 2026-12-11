@@ -1,17 +1,19 @@
 -- =====================================================================
--- Agro Conecta - Script completo do banco
+-- Agro Conecta - Script completo do banco (do zero)
 --
--- Cria o banco, as tabelas e os dados iniciais, já com as atualizações:
--- - editais e editais_produto usam a chave id_edital;
--- - editais tem a coluna exige_caf (1 = o edital exige CAF do agricultor);
--- - editais_produto tem preço máximo por kg;
--- - dados de exemplo para testar o motor de compatibilidade.
+-- Cria o banco, as tabelas e os dados iniciais, já com:
+-- - editais e editais_produto usando a chave id_edital;
+-- - editais.exige_caf (1 = o edital exige CAF do agricultor);
+-- - preço por kg nos produtos do agricultor e preço máximo nos editais;
+-- - agricultor com município da lista (id_prefeitura) OU digitado
+--   (colunas municipio e uf), como o João Silva de Limoeiro/PE;
+-- - dados de demonstração da compatibilidade.
 --
--- Rode em um banco NOVO. Se o banco já existir, apague antes com:
---     DROP DATABASE agro_conecta_sistema;
--- (isso apaga todos os dados cadastrados)
+-- ATENÇÃO: a primeira linha APAGA o banco agro_conecta_sistema
+-- (se existir) e todos os dados dele.
 -- =====================================================================
 
+DROP DATABASE IF EXISTS agro_conecta_sistema;
 
 CREATE DATABASE IF NOT EXISTS agro_conecta_sistema
 CHARACTER SET utf8mb4
@@ -47,7 +49,9 @@ CREATE TABLE prefeitura (
 
 CREATE TABLE agricultores (
     id_agricultor INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    id_prefeitura INT NOT NULL,
+    id_prefeitura INT NULL,
+    municipio VARCHAR(150),
+    uf CHAR(2),
     tipo_cadastro ENUM(
         'individual',
         'associacao',
@@ -293,8 +297,8 @@ INSERT INTO prefeitura (
 
 -- Inserção de dados na tabela Agricultores
 
--- Os agricultores utilizam somente municípios cadastrados na tabela Prefeitura.
--- O município é identificado pelo campo id_prefeitura.
+-- O município do agricultor vem da tabela Prefeitura (campo id_prefeitura)
+-- ou é digitado (campos municipio e uf), quando não está na lista.
 
 INSERT INTO agricultores (
     id_prefeitura,
@@ -323,7 +327,7 @@ INSERT INTO agricultores (
     'individual',
     'Maria Santos',
     '00000000002',
-    NULL,
+    'PE012345678902',
     NULL,
     '81987654322',
     NULL,
@@ -422,12 +426,20 @@ INSERT INTO agricultores (
     'cooperativa',
     'Cooperativa Raízes do Agreste',
     '00000000011',
-    NULL,
+    'PE012345678911',
     NULL,
     '81990000002',
     NULL,
     'ativo'
 );
+
+
+-- João Silva é de Limoeiro/PE, município que não está na lista de prefeituras
+-- (fica sem id_prefeitura e com o município digitado)
+
+UPDATE agricultores
+SET id_prefeitura = NULL, municipio = 'Limoeiro', uf = 'PE'
+WHERE id_agricultor = 1;
 
 
 -- Inserção de dados na tabela Produtos
@@ -454,10 +466,18 @@ INSERT INTO agricultor_produto (
     preco_por_kg,
     observacao
 ) VALUES
+-- João Silva: macaxeira, coentro (caro) e banana
 (1, 1, 200.00, 3.50, 'Produção de macaxeira'),
 (1, 2, 80.00, 8.00, 'Produção de coentro'),
 (1, 3, 150.00, 4.20, 'Produção de banana prata'),
-(11, 4, 120.00, NULL, 'Produção de alface'),
+-- Maria Santos: macaxeira e coentro
+(2, 1, 300.00, 3.80, 'Roça de macaxeira'),
+(2, 2, 60.00, 6.50, 'Horta de coentro'),
+-- Lucia Ferreira: macaxeira e banana (mas sem CAF)
+(6, 1, 200.00, 3.00, 'Macaxeira'),
+(6, 3, 200.00, 4.00, 'Banana prata'),
+-- Cooperativa Raízes do Agreste: alface, batata-doce e feijão verde
+(11, 4, 120.00, 5.00, 'Produção de alface'),
 (11, 5, 300.00, NULL, 'Produção de batata-doce'),
 (11, 6, 90.00, NULL, 'Produção de feijão verde');
 
@@ -529,7 +549,11 @@ INSERT INTO editais_produto (
 -- Edital 3 (Calumbi): alface, batata-doce e feijão verde
 (3, 4, 100.00, NULL),
 (3, 5, 200.00, NULL),
-(3, 6, 80.00, NULL);
+(3, 6, 80.00, NULL),
+-- Edital 4 (Solidão): banana, alface e coentro
+(4, 3, 80.00, 5.00),
+(4, 4, 50.00, 6.00),
+(4, 2, 30.00, 9.00);
 
 
 -- CADASTRO DAS ESCOLAS
@@ -657,11 +681,11 @@ SELECT
     a.id_agricultor,
     a.nome AS agricultor,
     a.tipo_cadastro,
-    p.municipio,
-    p.uf,
+    COALESCE(p.municipio, a.municipio) AS municipio,
+    COALESCE(p.uf, a.uf) AS uf,
     a.status
 FROM agricultores a
-INNER JOIN prefeitura p
+LEFT JOIN prefeitura p
     ON a.id_prefeitura = p.id_prefeitura;
 
 
@@ -690,7 +714,7 @@ WHERE status = 'ativo';
 
 SELECT
     a.nome AS agricultor,
-    pr.municipio,
+    COALESCE(pr.municipio, a.municipio) AS municipio,
     p.nome AS produto,
     ap.quantidade,
     p.unidade_padrao,
@@ -699,7 +723,7 @@ SELECT
 FROM agricultor_produto ap
 INNER JOIN agricultores a
     ON ap.id_agricultor = a.id_agricultor
-INNER JOIN prefeitura pr
+LEFT JOIN prefeitura pr
     ON a.id_prefeitura = pr.id_prefeitura
 INNER JOIN produtos p
     ON ap.id_produto = p.id_produto;
