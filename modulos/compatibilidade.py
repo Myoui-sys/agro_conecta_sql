@@ -1,0 +1,101 @@
+
+"""
+Módulo de compatibilidade
+Agro Conecta
+
+Funcionalidades:
+- Consultar um edital.
+- Listar agricultores ativos.
+- Verificar a compatibilidade de cada agricultor.
+- Reunir os resultados para apresentação.
+"""
+
+from flask import Blueprint, render_template, abort
+
+from db import consultar, consultar_um
+from servicos.compatibilidade import verificar_compatibilidade
+
+
+bp = Blueprint(
+    "compatibilidade",
+    __name__,
+    url_prefix="/compatibilidade"
+)
+
+
+@bp.route("/edital/<int:id_editais>")
+def analisar_edital(id_editais):
+
+    # Busca os dados do edital.
+    edital = consultar_um(
+        """
+        SELECT
+            e.id_editais,
+            e.titulo,
+            e.descricao,
+            e.data_abertura,
+            e.data_encerramento,
+            e.status,
+            p.municipio,
+            p.uf
+        FROM editais e
+        INNER JOIN prefeitura p
+            ON p.id_prefeitura = e.id_prefeitura
+        WHERE e.id_editais = %s
+        """,
+        (id_editais,)
+    )
+
+    if not edital:
+        abort(404)
+
+    # Busca todos os agricultores ativos.
+    agricultores = consultar(
+        """
+        SELECT
+            id_agricultor,
+            nome,
+            tipo_cadastro,
+            municipio,
+            uf
+        FROM agricultores
+        WHERE status = 'ativo'
+        ORDER BY nome
+        """
+    )
+
+    resultados = []
+
+    # Executa o motor para cada agricultor.
+    for agricultor in agricultores:
+
+        resultado = verificar_compatibilidade(
+            agricultor["id_agricultor"],
+            id_editais
+        )
+
+        resultado["nome_agricultor"] = agricultor["nome"]
+        resultado["tipo_cadastro"] = agricultor["tipo_cadastro"]
+        resultado["municipio"] = agricultor["municipio"]
+        resultado["uf"] = agricultor["uf"]
+
+        resultados.append(resultado)
+
+    # Calcula os totais.
+    total_agricultores = len(resultados)
+
+    total_compativeis = sum(
+        1 for resultado in resultados
+        if resultado["compativel"]
+    )
+
+    total_incompativeis = total_agricultores - total_compativeis
+
+    return render_template(
+        "compatibilidade/lista.html",
+        edital=edital,
+        resultados=resultados,
+        total_agricultores=total_agricultores,
+        total_compativeis=total_compativeis,
+        total_incompativeis=total_incompativeis
+    )

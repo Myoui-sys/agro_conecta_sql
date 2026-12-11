@@ -1,8 +1,14 @@
 
 """
-Módulo do squad: editais (listar, incluir, editar, inativar).
+Módulo de editais
+Agro Conecta
 
-Utiliza as tabelas editais e prefeitura.
+Funcionalidades:
+- Listar editais.
+- Cadastrar editais.
+- Editar editais.
+- Cancelar editais.
+- Vincular editais às prefeituras.
 """
 
 from datetime import date
@@ -13,7 +19,6 @@ from mysql.connector import Error
 from db import consultar, consultar_um, executar
 
 
-# Nome do Blueprint e endereço do módulo
 bp = Blueprint("editais", __name__, url_prefix="/editais")
 
 
@@ -22,18 +27,22 @@ def listar_prefeituras(id_prefeitura=None):
 
     if id_prefeitura:
         return consultar(
-            "SELECT id_prefeitura, razao_social, municipio, uf "
-            "FROM prefeitura "
-            "WHERE status = 'ativo' OR id_prefeitura = %s "
-            "ORDER BY razao_social",
+            """
+            SELECT id_prefeitura, razao_social, municipio, uf
+            FROM prefeitura
+            WHERE status = 'ativo' OR id_prefeitura = %s
+            ORDER BY razao_social
+            """,
             (id_prefeitura,),
         )
 
     return consultar(
-        "SELECT id_prefeitura, razao_social, municipio, uf "
-        "FROM prefeitura "
-        "WHERE status = 'ativo' "
-        "ORDER BY razao_social"
+        """
+        SELECT id_prefeitura, razao_social, municipio, uf
+        FROM prefeitura
+        WHERE status = 'ativo'
+        ORDER BY razao_social
+        """
     )
 
 
@@ -42,12 +51,24 @@ def listar():
     """Lista os editais cadastrados."""
 
     itens = consultar(
-        "SELECT e.id_edital, e.id_prefeitura, e.titulo, e.descricao, "
-        "e.telefone, e.data_abertura, e.data_encerramento, e.status, "
-        "p.razao_social, p.municipio, p.uf "
-        "FROM editais e "
-        "INNER JOIN prefeitura p ON e.id_prefeitura = p.id_prefeitura "
-        "ORDER BY e.data_abertura DESC"
+        """
+        SELECT
+            e.id_editais,
+            e.id_prefeitura,
+            e.titulo,
+            e.descricao,
+            e.telefone,
+            e.data_abertura,
+            e.data_encerramento,
+            e.status,
+            p.razao_social,
+            p.municipio,
+            p.uf
+        FROM editais e
+        INNER JOIN prefeitura p
+            ON e.id_prefeitura = p.id_prefeitura
+        ORDER BY e.data_abertura DESC
+        """
     )
 
     return render_template("editais/lista.html", itens=itens)
@@ -65,6 +86,7 @@ def novo():
 
         if erro:
             flash(erro, "erro")
+
             return render_template(
                 "editais/form.html",
                 edital=dados,
@@ -73,10 +95,18 @@ def novo():
 
         try:
             executar(
-                "INSERT INTO editais "
-                "(id_prefeitura, titulo, descricao, telefone, "
-                "data_abertura, data_encerramento, status) "
-                "VALUES (%s, %s, %s, %s, %s, %s, 'aberto')",
+                """
+                INSERT INTO editais (
+                    id_prefeitura,
+                    titulo,
+                    descricao,
+                    telefone,
+                    data_abertura,
+                    data_encerramento,
+                    status
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, 'aberto')
+                """,
                 valores(dados),
             )
 
@@ -85,6 +115,7 @@ def novo():
 
         except Error as e:
             flash(mensagem_erro(e), "erro")
+
             return render_template(
                 "editais/form.html",
                 edital=dados,
@@ -98,13 +129,13 @@ def novo():
     )
 
 
-@bp.route("/<int:id_edital>/editar", methods=["GET", "POST"])
-def editar(id_edital):
+@bp.route("/<int:id_editais>/editar", methods=["GET", "POST"])
+def editar(id_editais):
     """Edita um edital cadastrado."""
 
     edital = consultar_um(
-        "SELECT * FROM editais WHERE id_edital = %s",
-        (id_edital,),
+        "SELECT * FROM editais WHERE id_editais = %s",
+        (id_editais,),
     )
 
     if edital is None:
@@ -119,7 +150,7 @@ def editar(id_edital):
 
         if erro:
             flash(erro, "erro")
-            dados["id_edital"] = id_edital
+            dados["id_editais"] = id_editais
 
             return render_template(
                 "editais/form.html",
@@ -129,11 +160,18 @@ def editar(id_edital):
 
         try:
             executar(
-                "UPDATE editais SET "
-                "id_prefeitura = %s, titulo = %s, descricao = %s, "
-                "telefone = %s, data_abertura = %s, data_encerramento = %s "
-                "WHERE id_edital = %s",
-                valores(dados) + (id_edital,),
+                """
+                UPDATE editais
+                SET
+                    id_prefeitura = %s,
+                    titulo = %s,
+                    descricao = %s,
+                    telefone = %s,
+                    data_abertura = %s,
+                    data_encerramento = %s
+                WHERE id_editais = %s
+                """,
+                valores(dados) + (id_editais,),
             )
 
             flash("Edital atualizado com sucesso.", "ok")
@@ -141,7 +179,7 @@ def editar(id_edital):
 
         except Error as e:
             flash(mensagem_erro(e), "erro")
-            dados["id_edital"] = id_edital
+            dados["id_editais"] = id_editais
 
             return render_template(
                 "editais/form.html",
@@ -156,13 +194,13 @@ def editar(id_edital):
     )
 
 
-@bp.route("/<int:id_edital>/inativar", methods=["POST"])
-def inativar(id_edital):
+@bp.route("/<int:id_editais>/inativar", methods=["POST"])
+def inativar(id_editais):
     """Cancela um edital sem excluir seu registro."""
 
     edital = consultar_um(
-        "SELECT id_edital FROM editais WHERE id_edital = %s",
-        (id_edital,),
+        "SELECT id_editais FROM editais WHERE id_editais = %s",
+        (id_editais,),
     )
 
     if edital is None:
@@ -170,9 +208,12 @@ def inativar(id_edital):
         return redirect(url_for("editais.listar"))
 
     executar(
-        "UPDATE editais SET status = 'cancelado' "
-        "WHERE id_edital = %s",
-        (id_edital,),
+        """
+        UPDATE editais
+        SET status = 'cancelado'
+        WHERE id_editais = %s
+        """,
+        (id_editais,),
     )
 
     flash("Edital cancelado com sucesso.", "ok")
@@ -219,8 +260,11 @@ def validar(dados):
         return "Selecione uma prefeitura."
 
     prefeitura = consultar_um(
-        "SELECT id_prefeitura FROM prefeitura "
-        "WHERE id_prefeitura = %s",
+        """
+        SELECT id_prefeitura
+        FROM prefeitura
+        WHERE id_prefeitura = %s
+        """,
         (dados["id_prefeitura"],),
     )
 

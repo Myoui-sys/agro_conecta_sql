@@ -1,0 +1,190 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Análise de Compatibilidade - Agro Conecta{% endblock %}
+
+{% block conteudo %}
+
+<main class="container">
+
+    <section class="pagina-cabecalho">
+        <div>
+            <h1>Análise de Compatibilidade</h1>
+            <p>
+                Agricultores que atendem aos produtos e às quantidades
+                solicitadas pelo edital.
+            </p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>{{ edital.titulo }}</h2>
+
+        {% if edital.descricao %}
+            <p>{{ edital.descricao }}</p>
+        {% endif %}
+
+        <div class="detalhes-edital">
+            <p>
+                <strong>Município:</strong>
+                {{ edital.municipio }} - {{ edital.uf }}
+            </p>
+
+            <p>
+                <strong>Abertura:</strong>
+                {{ edital.data_abertura }}
+            </p>
+
+            <p>
+                <strong>Encerramento:</strong>
+                {{ edital.data_encerramento }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ edital.status }}
+            </p>
+        </div>
+    </section>
+
+    <section class="resumo-compatibilidade">
+
+        <div class="card">
+            <h3>Total de agricultores</h3>
+            <p class="numero-resumo">{{ total_agricultores }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Compatíveis</h3>
+            <p class="numero-resumo">{{ total_compativeis }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Não compatíveis</h3>
+            <p class="numero-resumo">{{ total_incompativeis }}</p>
+        </div>
+
+    </section>
+
+    <section>
+        <h2>Resultado por agricultor</h2>
+
+        {% if resultados %}
+
+            <div class="lista-resultados">
+
+                {% for resultado in resultados %}
+
+                    <article class="card resultado-card">
+
+                        <div class="resultado-cabecalho">
+                            <div>
+                                <h3>{{ resultado.nome_agricultor }}</h3>
+
+                                <p>
+                                    {{ resultado.tipo_cadastro }}
+                                    |
+                                    {{ resultado.municipio }} - {{ resultado.uf }}
+                                </p>
+                            </div>
+
+                            {% if resultado.compativel %}
+                                <span class="status status-ativo">
+                                    Compatível
+                                </span>
+                            {% else %}
+                                <span class="status status-inativo">
+                                    Não compatível
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <p>{{ resultado.mensagem }}</p>
+
+                        {% if resultado.produtos_compativeis %}
+                            <div class="detalhes-produtos">
+                                <h4>Produtos atendidos</h4>
+
+                                <ul>
+                                    {% for produto in resultado.produtos_compativeis %}
+                                        <li>
+                                            {{ produto.nome }}:
+                                            {{ produto.quantidade_disponivel }}
+                                            {{ produto.unidade_padrao }}
+                                            disponíveis
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        {% if resultado.produtos_insuficientes %}
+                            <div class="detalhes-produtos">
+                                <h4>Quantidade insuficiente</h4>
+
+                                <ul>
+                                    {% for produto in resultado.produtos_insuficientes %}
+                                        <li>
+                                            <strong>{{ produto.nome }}</strong>
+
+                                            <p>
+                                                Disponível:
+                                                {{ produto.quantidade_disponivel }}
+                                                {{ produto.unidade_padrao }}
+                                            </p>
+
+                                            <p>
+                                                Solicitado:
+                                                {{ produto.quantidade_solicitada }}
+                                                {{ produto.unidade_padrao }}
+                                            </p>
+
+                                            <p>
+                                                Faltam:
+                                                {{ produto.quantidade_faltante }}
+                                                {{ produto.unidade_padrao }}
+                                            </p>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        {% if resultado.produtos_faltantes %}
+                            <div class="detalhes-produtos">
+                                <h4>Produtos não cadastrados pelo agricultor</h4>
+
+                                <ul>
+                                    {% for produto in resultado.produtos_faltantes %}
+                                        <li>
+                                            {{ produto.nome }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="card">
+                <p>Nenhum agricultor ativo foi encontrado para análise.</p>
+            </div>
+
+        {% endif %}
+    </section>
+
+    <div class="form-acoes">
+        <a href="{{ url_for('editais.lista') }}" class="botao-secundario">
+            Voltar para editais
+        </a>
+    </div>
+
+</main>
+
+{% endblock %}
