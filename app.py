@@ -29,6 +29,10 @@ app.register_blueprint(area_agricultor_bp)
 def inicio():
     return render_template("inicio.html")
 
+@app.route("/administrador")
+def administrador():
+    """Página inicial da Área do Administrador."""
+    return render_template("administrador/inicio.html")
 
 if __name__ == "__main__":
     app.run(debug=True)
