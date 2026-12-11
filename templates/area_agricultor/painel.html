@@ -10,13 +10,7 @@
         <p>{{ agricultor.municipio }}/{{ agricultor.uf }} · CPF {{ agricultor.cpf }}</p>
     </div>
 
-    <div class="acoes">
-        <a href="{{ url_for('area_agricultor.escolher') }}" class="botao botao-secundario">Trocar agricultor</a>
-        <a href="{{ url_for('area_agricultor.meus_dados') }}" class="botao botao-secundario">Meus dados</a>
-        <a href="{{ url_for('area_agricultor.produtos') }}" class="botao botao-secundario">Meus produtos</a>
-        <a href="{{ url_for('area_agricultor.editais') }}" class="botao">Editais compatíveis</a>
-    </div>
-</div>
+
 
 {% if agricultor.status != "ativo" %}
 <div class="card zona-perigo">
