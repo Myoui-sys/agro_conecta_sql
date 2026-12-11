@@ -17,6 +17,7 @@
     {% if request.blueprint == 'area_agricultor' and g.agricultor %}
 
         {# Menu da Área do agricultor #}
+        <a href="{{ url_for('area_agricultor.painel') }}">Início</a>
         <a href="{{ url_for('area_agricultor.meus_dados') }}">Meus dados</a>
         <a href="{{ url_for('area_agricultor.produtos') }}">Meus produtos</a>
         <a href="{{ url_for('area_agricultor.editais') }}">Editais compatíveis</a>
