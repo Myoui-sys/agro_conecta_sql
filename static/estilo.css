@@ -721,3 +721,26 @@ a:focus-visible {
     border: 1px solid #E9B8B3;
 }
 
+/* =========================================
+   LOGO NO CABEÇALHO
+========================================= */
+
+header .logo {
+    display: inline-flex;
+    align-items: center;
+    background: var(--branco);
+    padding: 6px 14px;
+    border-radius: 10px;
+}
+
+header .logo img {
+    display: block;
+    height: 44px;
+    width: auto;
+}
+
+@media (max-width: 600px) {
+    header .logo img {
+        height: 36px;
+    }
+}
